@@ -1,5 +1,5 @@
 // Что показать на экране «Сегодня». Чистые расчёты, без экрана.
-import { addDays, daysBetween, fillableDays, monthOf, weekStart } from './dates.js';
+import { addDays, daysBetween, fillableDays, isDay, monthOf, weekStart } from './dates.js';
 import { goalState } from './pace.js';
 
 const SOON_DAYS = 14;
@@ -84,10 +84,12 @@ export function soon(doc, today) {
         if (date >= goal.start && date <= goal.deadline) push('monthly', date, goalName(goal));
         break;
       }
+    if (goal.type === 'table')
+      for (const e of doc.log) if (e.goalId === goal.id && isDay(e.fields?.['дедлайн'])) push('program', e.fields['дедлайн'], [e.fields['вуз'], e.fields['программа']].filter(Boolean).join(', '));
     if (goal.type === 'pipeline')
       for (const e of doc.log) {
         const date = e.goalId === goal.id && e.fields?.['дата следующего шага'];
-        if (date && e.fields['статус'] !== 'отказ') push('step', date, [e.fields['компания'], e.fields['следующий шаг']].filter(Boolean).join(': '));
+        if (isDay(date) && e.fields['статус'] !== 'отказ') push('step', date, [e.fields['компания'], e.fields['следующий шаг']].filter(Boolean).join(': '));
       }
   }
   return items.sort((a, b) => a.date.localeCompare(b.date)).slice(0, 3);
@@ -102,6 +104,6 @@ export function dayEntries(doc, day) {
 }
 
 // Цели, для которых сейчас можно добавить запись через общую форму.
-const FORM_TYPES = ['counter', 'weekly_minutes', 'weekly_check', 'monthly', 'monthly_money', 'savings', 'pipeline', 'steps'];
+const FORM_TYPES = ['counter', 'weekly_minutes', 'weekly_check', 'monthly', 'monthly_money', 'savings', 'pipeline', 'table', 'steps'];
 export const formGoals = (doc, day) => doc.goals.filter((g) => FORM_TYPES.includes(g.type) && isOpen(doc, g)
   && (g.earlyAllowed || g.start <= day));

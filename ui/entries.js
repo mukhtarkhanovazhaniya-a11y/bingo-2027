@@ -5,6 +5,9 @@ import { number, plural } from './text.js';
 const FIELD_SKIP = ['статус', 'дата следующего шага', 'ссылка'];
 export function entryText({ goal, entry }) {
   const { kind, value } = entry;
+  // У строк таблиц много полей, показываем только главные.
+  const short = { table: ['вуз', 'программа'], pipeline: ['компания', 'статус'] }[goal.type];
+  if (short) return short.map((f) => entry.fields?.[f]).filter(Boolean).join(', ') || 'записано';
   const extra = Object.entries(entry.fields ?? {}).filter(([k, v]) => typeof v === 'string' && v && !FIELD_SKIP.includes(k)).map(([, v]) => v).join(', ');
   const main = {
     mark: () => (value ? 'да' : 'нет'),

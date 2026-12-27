@@ -99,6 +99,7 @@ function soonCard(ctx) {
     if (kind === 'monthly') return lines('Дела месяца');
     if (kind === 'deadline') return list.length > 1 ? `Срок у ${plural(list.length, 'цели', 'целей', 'целей')}` : lines('Срок');
     if (kind === 'decide') return lines('Решить');
+    if (kind === 'program') return lines('Дедлайн программы');
     return lines('Следующий шаг');
   };
   const list = soon(ctx.doc, ctx.today);
