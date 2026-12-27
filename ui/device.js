@@ -4,8 +4,8 @@ export const isApple = () => /iPhone|iPad|iPod/.test(navigator.userAgent) || (/M
 
 // На iPhone открывается «Поделиться», где есть «Сохранить в Файлы». В остальных браузерах файл скачивается.
 // false, если окно закрыли, ничего не сохранив.
-export async function saveFile(name, text) {
-  const file = new File([text], name, { type: 'application/json' });
+export async function saveFile(name, text, type = 'application/json') {
+  const file = new File([text], name, { type });
   if (matchMedia('(pointer: coarse)').matches && navigator.canShare?.({ files: [file] })) {
     try { await navigator.share({ files: [file] }); return true; } catch (e) { if (e.name === 'AbortError') return false; }
   }
@@ -57,6 +57,8 @@ export async function startOffline(onReady) {
     const offer = () => { if (reg.waiting && workers.controller) onReady(() => { asked = true; reg.waiting?.postMessage('update'); }); };
     offer();
     reg.addEventListener('updatefound', () => reg.installing?.addEventListener('statechange', offer));
+    // После работы без интернета браузер откладывает поиск обновлений, поэтому спрашиваем сами.
+    reg.update().catch(() => {});
     // Приложение на телефоне может не закрываться неделями, поэтому проверяем при возвращении.
     let checked = Date.now();
     document.addEventListener('visibilitychange', () => {

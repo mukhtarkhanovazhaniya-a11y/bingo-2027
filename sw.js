@@ -1,6 +1,6 @@
 // Работа без интернета: все файлы приложения лежат в памяти телефона.
 // Личных данных здесь нет. VERSION и FILES обновляет tools/update-sw.mjs.
-const VERSION = '37a0a9dfa9';
+const VERSION = '20605b2c14';
 const FILES = [
   'art/activity.svg',
   'art/applications.svg',
@@ -49,8 +49,10 @@ const FILES = [
   'icons/icon-512.png',
   'icons/maskable-512.png',
   'index.html',
+  'logic/album.js',
   'logic/backup.js',
   'logic/board.js',
+  'logic/calendar.js',
   'logic/dates.js',
   'logic/doc.js',
   'logic/lines.js',
@@ -58,6 +60,7 @@ const FILES = [
   'logic/money.js',
   'logic/pace.js',
   'logic/progress.js',
+  'logic/report.js',
   'logic/results.js',
   'logic/tables.js',
   'logic/today.js',
@@ -69,9 +72,11 @@ const FILES = [
   'styles.css',
   'tokens.css',
   'ui/add-entry.js',
+  'ui/album.js',
   'ui/device.js',
   'ui/dom.js',
   'ui/entries.js',
+  'ui/extras.js',
   'ui/focus.js',
   'ui/goal.js',
   'ui/money.js',

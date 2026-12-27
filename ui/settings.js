@@ -1,7 +1,9 @@
-// Настройки: резервная копия и сведения о приложении. Остальное появится на этапе 7.
+// Настройки: копии, вид, награды, ответы, напоминания, отчёт и сведения о приложении.
 import { backupDue, daysWithoutBackup } from '../logic/backup.js';
 import { canInstall, isApple, isInstalled } from './device.js';
 import { h } from './dom.js';
+import { rewardsForm } from './album.js';
+import { answersDialog, calendarDialog, reportDialog } from './extras.js';
 import { errorLine, showError } from './note-form.js';
 import { dayMonth, days, number, plural } from './text.js';
 
@@ -42,6 +44,8 @@ function previewBody(ctx, preview, text, close) {
   ];
 }
 
+const row = (id, title, about, act) => h('button', { type: 'button', class: 'tool', id, onclick: act }, h('strong', {}, title), h('span', { class: 'muted' }, about));
+
 export function settingsScreen(ctx) {
   const { doc, today } = ctx;
   const last = doc.settings.lastBackupAt;
@@ -67,6 +71,13 @@ export function settingsScreen(ctx) {
     h('section', { class: 'stamp stack' }, h('h2', {}, 'Загрузить копию'),
       h('p', {}, 'Сначала покажу, что изменится. Без твоего согласия ничего не заменю.'), error,
       h('label', { class: 'choice file' }, 'Выбрать файл копии', h('input', { type: 'file', id: 'import-file', accept: '.json,application/json', onchange: pick }))),
+    h('section', { class: 'stamp stack' }, h('h2', {}, 'Помощники'),
+      row('open-report', 'Отчёт для Claude', 'Текст о твоём темпе, чтобы разобрать неделю в чате', () => reportDialog(ctx)),
+      row('open-calendar', 'Напоминания', 'Файл для календаря телефона', () => calendarDialog(ctx)),
+      row('open-rewards', 'Награды за линии', `Придумано ${doc.lines.filter((l) => l.reward).length} из ${doc.lines.length}`, () => rewardsForm(ctx)),
+      row('open-answers', 'Ответы на вопросы', 'Правила и решения по целям', () => answersDialog(ctx))),
+    h('section', { class: 'stamp stack' }, h('h2', {}, 'Вид'),
+      h('div', { class: 'themes', role: 'group', 'aria-label': 'Тема' }, [['auto', 'Как в телефоне'], ['light', 'Светлая'], ['dark', 'Тёмная']].map(([id, title]) => h('button', { type: 'button', class: 'choice small', id: `theme-${id}`, 'aria-pressed': String((doc.settings.theme ?? 'auto') === id), onclick: () => ctx.setTheme(id) }, title)))),
     h('section', { class: 'stamp stack' }, h('h2', {}, 'Приложение'), installHelp(ctx),
       h('ul', { class: 'rows' },
         h('li', {}, h('span', {}, 'Открывается без интернета'), h('strong', {}, version ? 'да' : 'пока нет')),

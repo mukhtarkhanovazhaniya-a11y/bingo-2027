@@ -14,14 +14,16 @@
   --mark: var(--postmark);
   --bar: var(--blue-ground);
 }
-@media (prefers-color-scheme: dark) {
-  :root {
-    --bg: #16232a; --on-bg: #f1e9d9; --card: #24333b; --text: #f1e9d9; --muted: #b3bfc4;
-    --line: #43545d; --chosen: var(--blue-sky); --on-chosen: #16232a; --action: #ec9a86; --on-action: #16232a;
-    --mark: #ec9a86; --bar: var(--blue-sky);
-  }
-  .art { filter: brightness(.86); }
+:root[data-theme="dark"] {
+  color-scheme: dark;
+  --bg: #16232a; --on-bg: #f1e9d9; --card: #24333b; --text: #f1e9d9; --muted: #b3bfc4;
+  --line: #43545d; --chosen: var(--blue-sky); --on-chosen: #16232a; --action: #ec9a86; --on-action: #16232a;
+  --mark: #ec9a86; --bar: var(--blue-sky);
 }
+:root[data-theme="light"] { color-scheme: light; }
+:root[data-theme="dark"] .art { filter: brightness(.86); }
+/* Пока приложение не запустилось, тёмный телефон не вспыхивает светлым */
+@media (prefers-color-scheme: dark) { :root:not([data-theme]) { --bg: #16232a; } }
 
 * { box-sizing: border-box; }
 html { -webkit-text-size-adjust: 100%; scroll-padding: 80px 0 96px; } /* чтобы меню и сообщение не закрывали выбранный элемент */
@@ -209,7 +211,7 @@ ol { margin: 6px 0; padding-left: 24px; display: grid; gap: 4px; }
 .stamped .mark { background: var(--mark); }
 .stamped .mark::after { content: "✓"; position: absolute; inset: 0; display: grid; place-content: center; color: var(--card); font: 700 11px/1 var(--font-text); }
 .released .mark { border-style: dashed; border-color: var(--muted); }
-.idle .art, .released .art { filter: grayscale(.75) opacity(.55); }
+.idle .art, .released .art, :root[data-theme="dark"] .idle .art, :root[data-theme="dark"] .released .art { filter: grayscale(.75) opacity(.55); }
 .cell.ready { filter: drop-shadow(0 0 5px var(--gold)) drop-shadow(0 0 2px var(--gold)); }
 
 /* Штемпель */
@@ -308,3 +310,35 @@ dt { color: var(--muted); } dd { margin: 0 0 8px; white-space: pre-wrap; overflo
 .month.done .sign { color: var(--text); }
 .saving-row > span:first-child { flex: 1; min-width: 0; }
 .bar.thin { height: 8px; margin-top: 5px; }
+
+/* Настройки */
+.tool { display: grid; gap: 2px; text-align: left; min-height: 60px; padding: 9px 14px; border: 1.5px solid var(--line); border-radius: 10px; background: transparent; }
+.themes { display: grid; grid-template-columns: 1.5fr 1fr 1fr; gap: 8px; }
+.themes .choice { padding: 4px 6px; }
+.check { display: flex; align-items: center; gap: 12px; min-height: 48px; font-weight: 400; flex: 1; }
+.check input { width: 24px; height: 24px; min-height: 0; flex: none; accent-color: var(--bar); }
+.check .item, .plain { display: block; font-weight: 400; }
+.event { display: flex; gap: 12px; align-items: center; }
+.event > input { width: 116px; flex: none; }
+.report { min-height: 240px; font-size: 16px; white-space: pre-wrap; }
+.reward { display: grid !important; gap: 2px !important; }
+
+/* Открытки альбома */
+.postcard { position: relative; background: var(--card); padding: 18px; display: grid; gap: 12px; }
+.pc-art { position: relative; }
+.facts { list-style: none; margin: 0; padding: 0; color: var(--muted); }
+.hand { font-family: var(--font-title); white-space: pre-wrap; overflow-wrap: anywhere; }
+.postcard .link { justify-self: start; margin: -6px 0; }
+.postcard details { margin: -6px 0; }
+
+.postcard { border-radius: 6px; border: 1px solid var(--line); box-shadow: 0 3px 0 #0002; }
+.postcard header { display: grid; grid-template-columns: 1fr 118px; gap: 14px; align-items: start; }
+.postcard header h2, .postcard header h3 { grid-column: 1; grid-row: 1; align-self: end; }
+.postcard header h2 { font-size: 36px; }
+.postcard header h3 { font: 700 19px/1.25 var(--font-text); align-self: center; }
+.postcard .pc-art { grid-column: 2; padding: 6px; --r: 2.5px; background: linear-gradient(var(--card) 0 0) no-repeat 50% / calc(100% - 3 * var(--r)) calc(100% - 3 * var(--r)), radial-gradient(var(--r), #0000 98%, var(--card)) round calc(-1.5 * var(--r)) calc(-1.5 * var(--r)) / calc(3 * var(--r)) calc(3 * var(--r)); filter: drop-shadow(0 0 1px var(--muted)); }
+.postcard .cancel { inset: auto auto -16px -34px; height: 74px; margin: 0; background: #fdf8eed0; }
+:root[data-theme="dark"] .postcard .cancel { --stamp-ink: #ec9a86; background: #24333bd0; }
+.postcard .hand { font-size: 21px; line-height: 34px; background: repeating-linear-gradient(transparent 0 33px, var(--line) 33px 34px); padding-bottom: 1px; }
+.postcard .best { border-left: 4px solid var(--gold); padding-left: 12px; }
+.postcard .facts { border-top: 1px solid var(--line); padding-top: 10px; }

@@ -93,6 +93,7 @@ export function docErrors(d) {
   if (!d.focus.every((f) => isDay(f.weekStart) && Array.isArray(f.items) && f.items.length <= 3 && f.items.every((i) => isObject(i) && goals.has(i.goalId)))) errors.push('Проверь фокусы недели');
   if (!d.reviews.every((r) => isDay(r.weekStart))) errors.push('Проверь обзоры недели');
   if (!d.months.every((m) => /^\d{4}-\d{2}$/.test(m.month))) errors.push('Проверь открытки месяца');
+  if (!d.lines.every((l) => l.rewardedOn == null || isDay(l.rewardedOn))) errors.push('Проверь награды');
   if (!d.stamped.every((s) => goals.has(s.goalId) && isDay(s.date))) errors.push('Проверь погашенные марки');
   return errors;
 }

@@ -1,6 +1,6 @@
 // Миграции: перевод старых данных в новый вид без потерь.
 
-export const SCHEMA_VERSION = 5;
+export const SCHEMA_VERSION = 6;
 
 // Ключ: с какой версии переводим.
 const STEPS = {
@@ -12,6 +12,8 @@ const STEPS = {
   3: (doc) => doc,
   // 4 → 5: у накоплений может быть своя дата, например день поездки. Старое не меняется.
   4: (doc) => doc,
+  // 5 → 6: у линии может быть день, когда получена награда, в настройках время напоминаний. Старое не меняется.
+  5: (doc) => doc,
 };
 
 export function migrate(doc, { steps = STEPS, target = SCHEMA_VERSION } = {}) {

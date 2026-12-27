@@ -10,6 +10,7 @@ import { appInfo, install, isInstalled, keepData, saveFile, startOffline, watchI
 import { h } from './ui/dom.js';
 import { goalScreen } from './ui/goal.js';
 import { prepareScreen } from './ui/prepare.js';
+import { albumScreen } from './ui/album.js';
 import { installHelp, settingsScreen } from './ui/settings.js';
 import { stampsScreen } from './ui/stamps.js';
 import { fullDay } from './ui/text.js';
@@ -129,7 +130,7 @@ function openOver(patch, returnTo, focusId = 'over-title') {
   set({ ...CLOSED, ...patch, returnTo }, focusId);
   scrollTo(0, 0);
 }
-const openGoal = (id) => openOver({ goal: id }, `stamp-${id}`, 'goal-title');
+const openGoal = (id, from = `stamp-${id}`) => openOver({ goal: id }, from, 'goal-title');
 function leaveOver() {
   if (!isOver()) return;
   flushDrafts();
@@ -172,9 +173,6 @@ function welcome(message) {
 const problem = (text) => h('main', { class: 'page' }, h('section', { class: 'stamp stack welcome' },
   h('h1', {}, 'Не получилось открыть данные'), h('p', {}, text), h('p', { class: 'muted' }, 'Приложение ничего не удалило и не перезаписало.')));
 
-const later = (name) => h('main', { class: 'page' }, h('section', { class: 'stamp stack welcome' },
-  h('h1', {}, name), h('p', {}, 'Этот экран ещё в работе.')));
-
 const GEAR = 'M12 8.5a3.500 3.500 0 1 0 0 7 3.500 3.500 0 0 0 0-7zm0-6.500 1 3 2.300.950 2.850-1.400 1.900 1.900-1.400 2.850.950 2.300 3 1v2.700l-3 1-.950 2.300 1.400 2.850-1.900 1.900-2.850-1.400-2.300.950-1 3h-2.700l-1-3-2.300-.950-2.850 1.400-1.900-1.900 1.400-2.850-.950-2.300-3-1v-2.700l3-1 .950-2.300-1.400-2.850 1.900-1.900 2.850 1.400 2.300-.950 1-3z';
 function gear() {
   const ns = 'http://www.w3.org/2000/svg';
@@ -190,9 +188,20 @@ function gear() {
 const menu = (reviewDue) => h('nav', { class: 'menu', 'aria-label': 'Разделы' }, [...Object.entries(SCREENS), ['settings', gear()]].map(([id, name]) =>
   h('button', { type: 'button', id: `menu-${id}`, 'aria-label': id === 'settings' ? 'Настройки' : id === 'week' && reviewDue ? 'Неделя, ждёт обзор' : null, 'aria-current': state.screen === id ? 'page' : null, onclick: () => { const over = isOver() && history.state?.over; leaveOver(); if (over) history.back(); set({ screen: id, day: null, editMarks: false, confirm: null }); scrollTo(0, 0); if (id === 'settings') refreshInfo(); } }, name, id === 'week' && reviewDue && h('i', { class: 'dot' }))));
 
+// Тема и полоски сверху и снизу экрана телефона того же цвета, что и фон.
+const night = matchMedia('(prefers-color-scheme: dark)');
+function paintTheme(theme) {
+  const dark = theme === 'dark' || (theme !== 'light' && night.matches);
+  document.documentElement.dataset.theme = dark ? 'dark' : 'light';
+  document.querySelector('meta[name="theme-color"]').content = dark ? '#16232a' : '#3e6270';
+}
+const setTheme = (theme) => { quiet((d) => ({ ...d, settings: { ...d.settings, theme } })); render(); };
+const render0 = () => { if (!dialog.open) render(); };
+
 function view() {
   if (!store) return problem('Браузер не разрешает хранить данные. Проверь, что это не приватное окно.');
   const { status, doc, message } = store.load();
+  paintTheme(doc?.settings.theme);
   if (status === 'empty') return welcome();
   if (status === 'error') return problem(message);
   const ctx = {
@@ -206,13 +215,13 @@ function view() {
       save: (patch) => change((d) => editEntry(d, entry.id, patch, { today }), 'Запись исправлена'),
     }),
     openDialog: (title, body, closeText) => openSheet(dialog, title, body(() => dialog.close()), { closeText }),
-    openGoal, closeGoal: closeOver, openOver, closeOver, flow, live: () => state, backup, restore, install, previewImport: store.previewImport,
+    openGoal, closeGoal: closeOver, openOver, closeOver, flow, quiet, setTheme, fresh: () => store.load().doc, live: () => state, backup, restore, install, previewImport: store.previewImport,
   };
   const screen = {
     today: () => (isPreparation(doc, today) ? prepareScreen(ctx) : todayScreen(ctx)),
     settings: () => settingsScreen(ctx),
-    stamps: () => stampsScreen(ctx), week: () => weekScreen(ctx),
-  }[state.screen] ?? (() => later(SCREENS[state.screen]));
+    stamps: () => stampsScreen(ctx), week: () => weekScreen(ctx), album: () => albumScreen(ctx),
+  }[state.screen];
   const over = state.goal ? goalScreen : state.review ? reviewScreen : state.focusWeek ? focusScreen : null;
   return [
     status === 'recovered' && h('p', { class: 'demo', role: 'status' }, 'Последняя версия данных не прочиталась, открыта предыдущая. Проверь последнюю отметку.'),
@@ -244,11 +253,7 @@ document.addEventListener('visibilitychange', () => { if (!document.hidden) refr
 setInterval(refresh, 60000);
 addEventListener('storage', () => { if (!dialog.open) render(); });
 
-// Полоски сверху и снизу экрана телефона того же цвета, что и фон.
-const night = matchMedia('(prefers-color-scheme: dark)');
-const paintBars = () => { document.querySelector('meta[name="theme-color"]').content = night.matches ? '#16232a' : '#3e6270'; };
-night.addEventListener('change', paintBars);
-paintBars();
+night.addEventListener('change', render0);
 
 watchInstall(() => { if (!dialog.open) render(); });
 render();
