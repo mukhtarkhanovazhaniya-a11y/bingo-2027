@@ -1,0 +1,16 @@
+:root {
+  /* основа */
+  --sea: #3e6270;      /* фон-доска */
+  --paper: #fdf8ee;    /* марка */
+  --ink: #26343d;      /* текст */
+  --postmark: #c2503a; /* штемпель, кружок, главное действие */
+  --gold: #e3a93f;     /* награды и собранные линии */
+  /* палитры марок: небо / диск / земля */
+  --blue-sky: #a9c6c9; --blue-disc: #c6dbdc; --blue-ground: #55808a;
+  --sand-sky: #efcf9b; --sand-disc: #f8e4c0; --sand-ground: #c08f55;
+  --rose-sky: #e2b3a3; --rose-disc: #f0d0c4; --rose-ground: #a8675a;
+  --green-sky: #c3cfae; --green-disc: #dbe4cb; --green-ground: #768a63;
+  --lilac-sky: #b9b7d0; --lilac-disc: #d3d1e3; --lilac-ground: #6d6a90;
+  --font-title: "Old Standard TT", Georgia, serif;
+  --font-text: "PT Sans", system-ui, sans-serif;
+}
