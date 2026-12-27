@@ -28,7 +28,10 @@ export function monthCounts(goal, amount, income) {
 }
 
 const filled = (v) => v != null && String(v).trim() !== '';
-const sameUnit = (a, b) => String(a).trim().toLowerCase() === String(b).trim().toLowerCase();
+// Одна и та же единица бывает записана по-русски и латиницей. Сами числа не пересчитываем.
+const UNIT_NAMES = { 'ng/ml': 'нг/мл', 'ug/l': 'мкг/л', 'µg/l': 'мкг/л', 'μg/l': 'мкг/л', 'mcg/l': 'мкг/л', 'nmol/l': 'нмоль/л', 'pmol/l': 'пмоль/л' };
+const plainUnit = (u) => { const s = String(u).toLowerCase().replace(/[\s.]/g, ''); return UNIT_NAMES[s] ?? s; };
+export const sameUnit = (a, b) => plainUnit(a) === plainUnit(b);
 
 function sumBy(entries, keyOf) {
   const sums = new Map();

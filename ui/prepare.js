@@ -17,6 +17,6 @@ export function prepareScreen(ctx) {
     h('section', { class: 'stamp stack' }, h('h2', {}, 'Подготовка'),
       h('p', {}, 'Отмечать дни начнёшь 1 января. Пока можно записать, зачем тебе каждая цель и какой шаг будет первым. Всё сразу заполнять не нужно.'),
       h('p', { class: 'muted' }, `Заполнено ${ready} из ${doc.goals.length}`),
-      formGoals(doc, today).length > 0 && h('button', { type: 'button', class: 'link', id: 'add-entry', onclick: () => ctx.openForm(today) }, 'Записать то, что уже засчитывается: заявку или шаг к работе')),
+      formGoals(doc, today).length > 0 && h('button', { type: 'button', class: 'link', id: 'add-entry', onclick: () => ctx.openForm(today) }, 'Записать то, что уже есть: заявку, пробный экзамен или анализы')),
     h('div', { class: 'habits notes' }, doc.goals.map((g) => goalNote(ctx, g))));
 }

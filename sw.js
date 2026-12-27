@@ -1,6 +1,6 @@
 // Работа без интернета: все файлы приложения лежат в памяти телефона.
 // Личных данных здесь нет. VERSION и FILES обновляет tools/update-sw.mjs.
-const VERSION = '46c1286b43';
+const VERSION = '1ca88be817';
 const FILES = [
   'art/activity.svg',
   'art/applications.svg',
@@ -57,6 +57,7 @@ const FILES = [
   'logic/migrate.js',
   'logic/pace.js',
   'logic/progress.js',
+  'logic/results.js',
   'logic/tables.js',
   'logic/today.js',
   'logic/validate.js',
@@ -74,6 +75,7 @@ const FILES = [
   'ui/goal.js',
   'ui/note-form.js',
   'ui/prepare.js',
+  'ui/results.js',
   'ui/settings.js',
   'ui/stamps.js',
   'ui/tables.js',

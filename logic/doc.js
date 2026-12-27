@@ -1,6 +1,6 @@
 // Изменения документа. Каждая функция возвращает новую версию и не трогает старую,
 // поэтому любое действие можно отменить.
-import { monthOf, weekStart } from './dates.js';
+import { isDay, monthOf, weekStart } from './dates.js';
 import { entryError } from './validate.js';
 import { goalState } from './pace.js';
 import { SCHEMA_VERSION } from './migrate.js';
@@ -109,6 +109,13 @@ export function removeStep(doc, goalId, step) {
   if (!goal.steps?.includes(step)) fail('Такого шага нет');
   if (doc.log.some((e) => e.goalId === goalId && e.value === step)) fail('Этот шаг уже отмечен. Сначала удали отметку');
   return withGoal(doc, { ...goal, steps: goal.steps.filter((s) => s !== step) });
+}
+
+// День, на который записалась на экзамен. Пустая строка убирает дату.
+export function setExamDay(doc, goalId, day) {
+  findGoal(doc, goalId);
+  if (day && !isDay(day)) fail('Проверь дату');
+  return { ...doc, notes: { ...doc.notes, [goalId]: { why: '', nextStep: '', ifThen: '', ...doc.notes[goalId], examDay: day || null } } };
 }
 
 // Ответ на вопрос из файла целей. После ответа напоминание «решить» больше не нужно.

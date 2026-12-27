@@ -8,13 +8,13 @@ export function entryText({ goal, entry }) {
   // У строк таблиц много полей, показываем только главные.
   const short = { table: ['вуз', 'программа'], pipeline: ['компания', 'статус'] }[goal.type];
   if (short) return short.map((f) => entry.fields?.[f]).filter(Boolean).join(', ') || 'записано';
-  const extra = Object.entries(entry.fields ?? {}).filter(([k, v]) => typeof v === 'string' && v && !FIELD_SKIP.includes(k)).map(([, v]) => v).join(', ');
+  const extra = Object.entries(entry.fields ?? {}).filter(([k, v]) => kind !== 'lab' && typeof v === 'string' && v && !FIELD_SKIP.includes(k)).map(([, v]) => v).join(', ');
   const main = {
     mark: () => (value ? 'да' : 'нет'),
     minutes: () => plural(value, 'минута', 'минуты', 'минут'),
     week: () => (value ? 'неделя записана' : 'неделя не записана'),
     deposit: () => `+${number(value)} ₸`, withdrawal: () => `−${number(value)} ₸`, income: () => `доход ${number(value)} ₸`,
-    step: () => `шаг «${value}»`, prerequisite: () => goal.prerequisite, exam: () => String(value),
+    step: () => `шаг «${value}»`, prerequisite: () => goal.prerequisite, exam: () => `${entry.fields?.official ? 'официальный' : 'пробный'} балл ${value.toFixed(1)}`, lab: () => 'результаты внесены',
   }[kind]?.();
   return [main, extra].filter(Boolean).join(', ') || 'записано';
 }

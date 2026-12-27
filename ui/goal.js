@@ -6,6 +6,7 @@ import { formGoals, goalName } from '../logic/today.js';
 import { h } from './dom.js';
 import { confirmButton, deleteButtons, entryText } from './entries.js';
 import { errorLine, ifThenOf, needsNumber, nextStepOf, noteForm, numberField, showError } from './note-form.js';
+import { examPart, labsPart } from './results.js';
 import { stampView } from './stamps.js';
 import { applicationsPart, programsPart } from './tables.js';
 import { capital, dayMonth, days, number, parseNumber, plural } from './text.js';
@@ -214,7 +215,7 @@ export function goalScreen(ctx) {
       h('button', { type: 'button', class: 'primary', id: 'restore', onclick: () => ctx.change((d) => restoreGoal(d, goal.id), 'Цель вернулась') }, 'Вернуть цель')),
     open && needsNumber(goal) && numberPart(ctx, goal),
     open && state.status === 'replan' && !state.pastDeadline && replanPart(ctx, goal, item),
-    canAdd && h('button', { type: 'button', class: 'primary', id: 'add-here', onclick: () => ctx.openForm(ctx.today, goal) }, { pipeline: 'Добавить заявку', table: 'Добавить программу' }[goal.type] ?? 'Добавить запись'),
+    canAdd && h('button', { type: 'button', class: 'primary', id: 'add-here', onclick: () => ctx.openForm(ctx.today, goal) }, { pipeline: 'Добавить заявку', table: 'Добавить программу', score: 'Внести результат', labs: 'Внести анализы' }[goal.type] ?? 'Добавить запись'),
     open && goal.type === 'daily' && h('p', { class: 'on-bg' }, 'Новые дни отмечаются на экране «Сегодня».'),
     goal.type === 'steps' && !goal.released && stepsPart(ctx, goal, item),
     open && h('section', { class: 'stamp stack' }, h('h2', {}, plan ? 'Мой план' : 'Следующий шаг'),
@@ -222,5 +223,5 @@ export function goalScreen(ctx) {
         : [h('p', { class: 'step' }, nextStepOf(doc, goal, state)), h('p', { class: 'muted' }, ifThenOf(doc, goal)),
           h('button', { type: 'button', class: 'link', id: 'edit-plan', onclick: () => ctx.set({ editPlan: true }) }, 'Изменить шаг, план или «Зачем мне это»')]),
     open && !(state.status === 'replan' && !state.pastDeadline) && replanPart(ctx, goal, { ...item, state: { ...state, status: '' } }),
-    goal.type === 'pipeline' ? applicationsPart(ctx, goal) : goal.type === 'table' ? programsPart(ctx, goal) : historyPart(ctx, goal));
+    goal.type === 'pipeline' ? applicationsPart(ctx, goal) : goal.type === 'table' ? programsPart(ctx, goal) : goal.type === 'score' ? examPart(ctx, goal, open) : goal.type === 'labs' ? labsPart(ctx, goal) : historyPart(ctx, goal));
 }

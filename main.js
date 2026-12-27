@@ -201,6 +201,7 @@ function view() {
     remove: (id) => change((d) => removeEntry(d, id), 'Запись удалена'),
     openForm: (day, goal) => openAddEntry(dialog, { doc, today, day, add, goal }),
     openEdit: (entry) => openEditEntry(dialog, {
+      doc,
       goal: doc.goals.find((g) => g.id === entry.goalId), entry, today,
       save: (patch) => change((d) => editEntry(d, entry.id, patch, { today }), 'Запись исправлена'),
     }),

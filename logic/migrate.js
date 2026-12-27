@@ -1,6 +1,6 @@
 // Миграции: перевод старых данных в новый вид без потерь.
 
-export const SCHEMA_VERSION = 3;
+export const SCHEMA_VERSION = 4;
 
 // Ключ: с какой версии переводим.
 const STEPS = {
@@ -8,6 +8,8 @@ const STEPS = {
   1: (doc) => ({ ...doc, notes: doc.notes ?? {} }),
   // 2 → 3: появились открытки месяца. В обзорах недели теперь помнится шаг, на котором остановились.
   2: (doc) => ({ ...doc, months: doc.months ?? [] }),
+  // 3 → 4: в заметках может быть дата экзамена, у анализов единицы и вопросы врачу. Старое не меняется.
+  3: (doc) => doc,
 };
 
 export function migrate(doc, { steps = STEPS, target = SCHEMA_VERSION } = {}) {

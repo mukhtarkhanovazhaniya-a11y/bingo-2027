@@ -84,6 +84,7 @@ export function soon(doc, today) {
         if (date >= goal.start && date <= goal.deadline) push('monthly', date, goalName(goal));
         break;
       }
+    if (doc.notes[goal.id]?.examDay && state.status !== 'done') push('exam', doc.notes[goal.id].examDay, goalName(goal));
     if (goal.type === 'table')
       for (const e of doc.log) if (e.goalId === goal.id && isDay(e.fields?.['дедлайн'])) push('program', e.fields['дедлайн'], [e.fields['вуз'], e.fields['программа']].filter(Boolean).join(', '));
     if (goal.type === 'pipeline')
@@ -104,6 +105,8 @@ export function dayEntries(doc, day) {
 }
 
 // Цели, для которых сейчас можно добавить запись через общую форму.
-const FORM_TYPES = ['counter', 'weekly_minutes', 'weekly_check', 'monthly', 'monthly_money', 'savings', 'pipeline', 'table', 'steps'];
+const FORM_TYPES = ['counter', 'weekly_minutes', 'weekly_check', 'monthly', 'monthly_money', 'savings', 'pipeline', 'table', 'steps', 'score', 'labs'];
+// Старые результаты полезны как точка отсчёта, поэтому их можно внести и до старта. В прогресс они не идут.
+export const canStartEarly = (goal) => goal.earlyAllowed || ['score', 'labs'].includes(goal.type);
 export const formGoals = (doc, day) => doc.goals.filter((g) => FORM_TYPES.includes(g.type) && isOpen(doc, g)
-  && (g.earlyAllowed || g.start <= day));
+  && (canStartEarly(g) || g.start <= day));

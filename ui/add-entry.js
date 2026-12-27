@@ -1,7 +1,9 @@
 // Окно «Добавить запись»: сначала цель, потом короткая форма под её тип.
 import { goalState } from '../logic/pace.js';
-import { formGoals, goalName } from '../logic/today.js';
+import { overallScore } from '../logic/results.js';
+import { canStartEarly, formGoals, goalName } from '../logic/today.js';
 import { art, h } from './dom.js';
+import { examForm, labForm } from './results.js';
 import { capital, parseNumber } from './text.js';
 
 const text = (name, label, props = {}) => h('label', {}, label, h('input', { name, type: 'text', maxlength: 300, autocomplete: 'off', ...props }));
@@ -22,7 +24,7 @@ const ownFields = (list = []) => list.filter((f) => !['дата', 'дата от
 
 // У программы важен дедлайн, а не день, когда её внесли, поэтому дату записи не спрашиваем.
 const dateField = (goal, value, today) => (goal.type === 'table' ? h('input', { type: 'hidden', name: 'date', value })
-  : h('label', {}, goal.type === 'pipeline' ? 'Дата отклика' : 'Дата', h('input', { type: 'date', name: 'date', value, max: today, min: goal.earlyAllowed ? null : goal.start, required: true })));
+  : h('label', {}, { pipeline: 'Дата отклика', score: examForm.dateLabel, labs: labForm.dateLabel }[goal.type] ?? 'Дата', h('input', { type: 'date', name: 'date', value, max: today, min: canStartEarly(goal) ? null : goal.start, required: true })));
 
 // Для каждого типа: какие поля показать и какие записи из них получатся.
 const FORMS = {
@@ -59,6 +61,8 @@ const FORMS = {
     fields: () => [radios('kind', 'Что сделала', [['deposit', 'Отложила'], ['withdrawal', 'Сняла']]), amount('sum', 'Сумма, ₸', { required: true })],
     entries: (d) => [{ kind: d.get('kind'), value: parseNumber(d.get('sum')) }],
   },
+  score: { fields: examForm.fields, entries: (d, goal) => [{ kind: 'exam', ...examForm.read(d, goal, overallScore) }] },
+  labs: { fields: labForm.fields, entries: (d, goal) => [{ kind: 'lab', ...labForm.read(d, goal) }] },
   steps: {
     fields: (goal, state) => [h('label', {}, 'Какой шаг выполнен', h('select', { name: 'step' }, goal.steps.filter((s) => !state.doneSteps.includes(s)).map((s) => h('option', { value: s }, s))))],
     entries: (d) => [{ kind: 'step', value: d.get('step') }],
@@ -76,19 +80,20 @@ function editFields(goal, entry) {
   return [...value, ...fields];
 }
 
-export function openEditEntry(dialog, { goal, entry, today, save }) {
+export function openEditEntry(dialog, { doc, goal, entry, today, save }) {
+  const own = { score: examForm, labs: labForm }[goal.type];
   const error = h('p', { class: 'error', role: 'alert', hidden: true });
   const submit = (event) => {
     event.preventDefault();
     const d = new FormData(event.target);
-    const patch = { date: d.get('date'), fields: Object.fromEntries([...d].filter(([k, v]) => k.startsWith('f:') && v.trim()).map(([k, v]) => [k.slice(2), v.trim()])) };
-    if (d.has('value')) patch.value = typeof entry.value === 'boolean' ? d.get('value') === '1' : parseNumber(d.get('value'));
+    const patch = own ? { date: d.get('date'), ...own.read(d, goal, overallScore) } : { date: d.get('date'), fields: Object.fromEntries([...d].filter(([k, v]) => k.startsWith('f:') && v.trim()).map(([k, v]) => [k.slice(2), v.trim()])) };
+    if (!own && d.has('value')) patch.value = typeof entry.value === 'boolean' ? d.get('value') === '1' : parseNumber(d.get('value'));
     const problem = save(patch);
     if (!problem) return dialog.close();
     error.textContent = problem;
     error.hidden = false;
   };
-  openSheet(dialog, 'Исправить запись', h('form', { class: 'stack', onsubmit: submit }, editFields(goal, entry),
+  openSheet(dialog, 'Исправить запись', h('form', { class: 'stack', onsubmit: submit }, own ? own.fields(goal, { entry, doc }) : editFields(goal, entry),
     dateField(goal, entry.date, today),
     error, h('button', { type: 'submit', class: 'primary' }, 'Сохранить')));
 }
@@ -121,14 +126,14 @@ export function openAddEntry(dialog, { doc, today, day, add, goal: only }) {
       event.preventDefault();
       const data = new FormData(event.target);
       const extra = Object.fromEntries([...data].filter(([k, v]) => k.startsWith('f:') && v.trim()).map(([k, v]) => [k.slice(2), v.trim()]));
-      const list = entries(data).map((e, i) => ({ goalId: goal.id, date: data.get('date'), ...e, fields: i === 0 ? extra : {} }));
+      const list = entries(data, goal).map((e, i) => ({ goalId: goal.id, date: data.get('date'), ...e, fields: e.fields ?? (i === 0 ? extra : {}) }));
       const problem = add(list, 'Записано');
       if (!problem) return close();
       error.textContent = problem;
       error.hidden = false;
     };
     show(capital(goalName(goal)), h('form', { class: 'stack', onsubmit: submit },
-      fields(goal, { doneSteps }),
+      fields(goal, { doneSteps, doc }),
       dateField(goal, day, today),
       error,
       h('button', { type: 'submit', class: 'primary' }, 'Сохранить')), only ? undefined : pick);

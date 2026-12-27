@@ -1,5 +1,6 @@
 // Проверка данных: записи журнала и целого документа.
 import { isDay } from './dates.js';
+import { isBand, overallScore } from './results.js';
 
 const isObject = (v) => v != null && typeof v === 'object' && !Array.isArray(v);
 const isAmount = (v) => Number.isFinite(v) && v > 0;
@@ -19,7 +20,7 @@ const KINDS = {
   pipeline: { item: none },
   table: { item: none },
   steps: { step: (v, goal) => goal.steps.includes(v) },
-  score: { exam: (v) => Number.isFinite(v) && v >= 0 && v <= 9 },
+  score: { exam: isBand },
   labs: { lab: none },
 };
 
@@ -32,9 +33,15 @@ export function entryError(goal, e) {
   if (e.kind === 'income' && !goal.orIncomePercent) return 'Для этой цели доход не нужен';
   if (!check(e.value, goal)) return 'Проверь значение';
   if (e.fields != null && !isObject(e.fields)) return 'Проверь поля записи';
+  if (goal.type === 'score') {
+    const parts = (goal.parts ?? []).map((p) => e.fields?.[p]).filter((v) => v != null);
+    if (!parts.every(isBand)) return 'Проверь баллы по частям';
+    const total = parts.length === goal.parts?.length ? overallScore(parts) : null;
+    if (total !== null && total !== e.value) return `По четырём частям получается ${total.toFixed(1)}. Проверь баллы`;
+  }
   if (goal.type === 'labs') {
     const got = goal.metrics.map((m) => e.fields?.[m.id]).filter((v) => v != null);
-    if (!got.length || !got.every((v) => isObject(v) && Number.isFinite(v.value) && v.value >= 0)) return 'Проверь показатели';
+    if (!got.length || !got.every((v) => isObject(v) && Number.isFinite(v.value) && v.value >= 0)) return 'Впиши хотя бы один показатель числом';
   }
   return null;
 }
