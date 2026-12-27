@@ -1,6 +1,7 @@
 // Изменения документа. Каждая функция возвращает новую версию и не трогает старую,
 // поэтому любое действие можно отменить.
 import { isDay, monthOf, weekStart } from './dates.js';
+import { savedNow } from './money.js';
 import { entryError } from './validate.js';
 import { goalState } from './pace.js';
 import { SCHEMA_VERSION } from './migrate.js';
@@ -36,10 +37,16 @@ function checked(doc, e, today) {
   return e.kind === 'week' ? { ...e, date: weekStart(e.date) } : e;
 }
 
+// Снять можно не больше, чем накоплено.
+function withEnough(doc, goalId) {
+  if (doc.goals.find((g) => g.id === goalId).type === 'savings' && savedNow({ id: goalId }, doc.log) < 0) fail('Снять можно не больше, чем накоплено');
+  return doc;
+}
+
 export function addEntry(doc, { goalId, date, kind, value = null, fields = {} }, { id, now, today }) {
   const e = checked(doc, { id, goalId, date, kind, value, fields, createdAt: now }, today);
   const slot = slotOf(e);
-  return { ...doc, log: [...doc.log.filter((x) => slot === null || slotOf(x) !== slot), e] };
+  return withEnough({ ...doc, log: [...doc.log.filter((x) => slot === null || slotOf(x) !== slot), e] }, goalId);
 }
 
 export function editEntry(doc, id, patch, { today }) {
@@ -48,7 +55,7 @@ export function editEntry(doc, id, patch, { today }) {
   const e = checked(doc, { ...old, date, value, fields }, today);
   const slot = slotOf(e);
   if (slot !== null && doc.log.some((x) => x.id !== id && slotOf(x) === slot)) fail('На эту дату уже есть запись');
-  return { ...doc, log: doc.log.map((x) => (x.id === id ? e : x)) };
+  return withEnough({ ...doc, log: doc.log.map((x) => (x.id === id ? e : x)) }, old.goalId);
 }
 
 // Подтверждение спрашивает экран до вызова.
@@ -109,6 +116,16 @@ export function removeStep(doc, goalId, step) {
   if (!goal.steps?.includes(step)) fail('Такого шага нет');
   if (doc.log.some((e) => e.goalId === goalId && e.value === step)) fail('Этот шаг уже отмечен. Сначала удали отметку');
   return withGoal(doc, { ...goal, steps: goal.steps.filter((s) => s !== step) });
+}
+
+// К какому дню нужны накопленные деньги. Пустая строка возвращает общий срок.
+export function setNeedBy(doc, goalId, day) {
+  const { needBy, ...goal } = findGoal(doc, goalId);
+  if (goal.type !== 'savings') fail('Дата нужна только накоплениям');
+  if (!day) return withGoal(doc, goal);
+  if (!isDay(day) || day < goal.start) fail('Проверь дату');
+  if (day > goal.deadline) fail('Дата не может быть позже общего срока цели');
+  return withGoal(doc, { ...goal, needBy: day });
 }
 
 // День, на который записалась на экзамен. Пустая строка убирает дату.

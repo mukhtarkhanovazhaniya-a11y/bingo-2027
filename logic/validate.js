@@ -50,6 +50,7 @@ function goalError(g) {
   if (!isObject(g) || !isText(g.id)) return 'цель без названия';
   if (!Object.hasOwn(KINDS, g.type)) return `${g.id}: неизвестный тип`;
   if (!isDay(g.start) || !isDay(g.deadline) || g.deadline < g.start) return `${g.id}: проверь даты`;
+  if (g.needBy != null && !isDay(g.needBy)) return `${g.id}: проверь дату накоплений`;
   if (g.target != null && !isAmount(g.target)) return `${g.id}: проверь число`;
   if (g.type === 'steps' && !(Array.isArray(g.steps) && g.steps.length && g.steps.every(isText))) return `${g.id}: нет шагов`;
   if (g.type === 'table' && !Array.isArray(g.fields)) return `${g.id}: нет полей`;

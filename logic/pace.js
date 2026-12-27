@@ -85,12 +85,16 @@ export function monthlySaving({ target, saved, today, deadline }) {
   return { months, perMonth: months ? Math.ceil(Math.max(0, target - saved) / months) : null };
 }
 
+// К какому дню нужно успеть. Для накоплений можно назвать дату раньше общего срока.
+export const dueDay = (goal) => goal.needBy ?? goal.deadline;
+
 // Всё о цели на сегодня: прогресс, статус, темп, запас.
-export function goalState(goal, log, today) {
-  const p = progress(goal, log, today);
+export function goalState(full, log, today) {
+  const p = progress(full, log, today);
+  const goal = { ...full, deadline: dueDay(full) };
   const base = {
     goalId: goal.id, ...p,
-    late: p.isDone && p.achievedOn > goal.deadline,
+    late: p.isDone && p.achievedOn > full.deadline,
     daysToDeadline: daysBetween(today, goal.deadline),
   };
   if (goal.released) return { ...base, status: 'released' };

@@ -6,6 +6,7 @@ import { formGoals, goalName } from '../logic/today.js';
 import { h } from './dom.js';
 import { confirmButton, deleteButtons, entryText } from './entries.js';
 import { errorLine, ifThenOf, needsNumber, nextStepOf, noteForm, numberField, showError } from './note-form.js';
+import { monthsPart, savingsPart } from './money.js';
 import { examPart, labsPart } from './results.js';
 import { stampView } from './stamps.js';
 import { applicationsPart, programsPart } from './tables.js';
@@ -217,6 +218,8 @@ export function goalScreen(ctx) {
     open && state.status === 'replan' && !state.pastDeadline && replanPart(ctx, goal, item),
     canAdd && h('button', { type: 'button', class: 'primary', id: 'add-here', onclick: () => ctx.openForm(ctx.today, goal) }, { pipeline: 'Добавить заявку', table: 'Добавить программу', score: 'Внести результат', labs: 'Внести анализы' }[goal.type] ?? 'Добавить запись'),
     open && goal.type === 'daily' && h('p', { class: 'on-bg' }, 'Новые дни отмечаются на экране «Сегодня».'),
+    goal.type === 'monthly_money' && monthsPart(ctx, goal, open),
+    goal.type === 'savings' && savingsPart(ctx, goal, state, open),
     goal.type === 'steps' && !goal.released && stepsPart(ctx, goal, item),
     open && h('section', { class: 'stamp stack' }, h('h2', {}, plan ? 'Мой план' : 'Следующий шаг'),
       plan ? [noteForm(ctx, goal, { state, onSaved: () => ctx.set({ editPlan: false }, 'edit-plan') }), ctx.editPlan && h('button', { type: 'button', class: 'link', id: 'cancel-plan', onclick: () => ctx.set({ editPlan: false }, 'edit-plan') }, 'Не менять')]

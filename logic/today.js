@@ -1,6 +1,6 @@
 // Что показать на экране «Сегодня». Чистые расчёты, без экрана.
 import { addDays, daysBetween, fillableDays, isDay, monthOf, weekStart } from './dates.js';
-import { goalState } from './pace.js';
+import { dueDay, goalState } from './pace.js';
 
 const SOON_DAYS = 14;
 const MONTHLY_DAY = '20';
@@ -53,10 +53,10 @@ export function headline(doc, today) {
   if (today < first) return { kind: 'before', days: daysBetween(today, first) };
   if (today > last) return { kind: 'after' };
   const next = doc.goals
-    .filter((g) => isOpen(doc, g) && g.deadline >= today && daysBetween(today, g.deadline) <= 30 && daysBetween(g.deadline, last) > 7
+    .filter((g) => isOpen(doc, g) && dueDay(g) >= today && daysBetween(today, dueDay(g)) <= 30 && daysBetween(dueDay(g), last) > 7
       && goalState(g, doc.log, today).status !== 'done')
-    .sort((a, b) => a.deadline.localeCompare(b.deadline))[0];
-  if (next) return { kind: 'deadline', goal: next, days: daysBetween(today, next.deadline) };
+    .sort((a, b) => dueDay(a).localeCompare(dueDay(b)))[0];
+  if (next) return { kind: 'deadline', goal: next, days: daysBetween(today, dueDay(next)) };
   if (daysBetween(today, last) <= 30) return { kind: 'year_end', days: daysBetween(today, last) };
   return { kind: 'day', number: daysBetween(first, today) + 1, total: daysBetween(first, last) + 1 };
 }
@@ -73,7 +73,7 @@ export function soon(doc, today) {
   for (const goal of doc.goals) {
     if (!isOpen(doc, goal)) continue;
     const state = goalState(goal, doc.log, today);
-    if (state.status !== 'done') push('deadline', goal.deadline, goalName(goal));
+    if (state.status !== 'done') push('deadline', dueDay(goal), goalName(goal));
     if (goal.openQuestion?.decideBy && goal.target == null) push('decide', goal.openQuestion.decideBy, goalName(goal));
     if (['monthly', 'monthly_money'].includes(goal.type) && state.status !== 'done')
       // После 20-го числа напоминаем о конце месяца, а если месяц закрыт, то о следующем.

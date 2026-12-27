@@ -297,3 +297,14 @@ dt { color: var(--muted); } dd { margin: 0 0 8px; white-space: pre-wrap; overflo
 .parts { display: grid; grid-template-columns: repeat(4, auto); justify-content: space-between; gap: 4px 8px; }
 .parts > div { display: grid; }
 .two { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; align-items: end; }
+
+/* Деньги */
+.months { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; }
+.month { display: grid; gap: 1px; align-content: start; text-align: left; min-height: 78px; padding: 7px 9px; border: 1.5px solid var(--line); border-radius: 10px; background: transparent; overflow: hidden; }
+.month.done { border-color: var(--bar); background: color-mix(in srgb, var(--bar) 16%, transparent); }
+.month.current { border: 2.5px solid var(--text); padding: 6px 8px; }
+.month.future { cursor: default; color: var(--muted); border-style: dashed; }
+.month .sign { color: var(--muted); }
+.month.done .sign { color: var(--text); }
+.saving-row > span:first-child { flex: 1; min-width: 0; }
+.bar.thin { height: 8px; margin-top: 5px; }
