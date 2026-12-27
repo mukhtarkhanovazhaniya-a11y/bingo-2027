@@ -1,6 +1,6 @@
 // Работа без интернета: все файлы приложения лежат в памяти телефона.
 // Личных данных здесь нет. VERSION и FILES обновляет tools/update-sw.mjs.
-const VERSION = '6c9bfa6d93';
+const VERSION = '10171761ee';
 const FILES = [
   'art/activity.svg',
   'art/applications.svg',

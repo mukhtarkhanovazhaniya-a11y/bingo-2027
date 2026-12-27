@@ -294,7 +294,7 @@ dt { color: var(--muted); } dd { margin: 0 0 8px; white-space: pre-wrap; overflo
 .event { display: flex; gap: 12px; align-items: center; }
 .event > input { width: 116px; flex: none; }
 .report { min-height: 240px; font-size: 16px; white-space: pre-wrap; }
-.reward { display: grid !important; gap: 2px !important; }
+.reward { display: grid !important; gap: 2px !important; justify-content: stretch !important; }
 
 /* Открытки альбома */
 .postcard { position: relative; background: var(--card); padding: 18px; display: grid; gap: 12px; }
