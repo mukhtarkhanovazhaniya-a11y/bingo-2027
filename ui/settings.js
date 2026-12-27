@@ -1,7 +1,7 @@
 // Настройки: копии, вид, награды, ответы, напоминания, отчёт и сведения о приложении.
 import { backupDue, daysWithoutBackup } from '../logic/backup.js';
 import { canInstall, isApple, isInstalled } from './device.js';
-import { h } from './dom.js';
+import { cols, h } from './dom.js';
 import { rewardsForm } from './album.js';
 import { answersDialog, calendarDialog, reportDialog } from './extras.js';
 import { errorLine, showError } from './note-form.js';
@@ -61,8 +61,8 @@ export function settingsScreen(ctx) {
     if (preview.ok) ctx.openDialog('Загрузить копию?', (close) => previewBody(ctx, preview, text, close));
   };
   const { version, kept } = ctx.info;
-  return h('main', { class: 'page goal-page' },
-    h('header', { class: 'board-head' }, h('h1', {}, 'Настройки')),
+  return h('main', { class: 'page wide' },
+    h('header', { class: 'board-head' }, h('h1', {}, 'Настройки')), cols('half', [
     h('section', { class: 'stamp stack' }, h('h2', {}, 'Резервная копия'),
       h('p', {}, 'Все данные живут только на этом устройстве. Копия спасёт их, если телефон потеряется или сломается.'),
       h('p', { class: 'muted' }, last ? `Последняя копия: ${dayMonth(last)}${ago ? `, ${days(ago)} назад` : ', сегодня'}` : 'Копии ещё не было'),
@@ -70,17 +70,17 @@ export function settingsScreen(ctx) {
       h('p', { class: 'muted' }, 'В файле твои цели, суммы и заметки. Храни его там, где он виден только тебе.')),
     h('section', { class: 'stamp stack' }, h('h2', {}, 'Загрузить копию'),
       h('p', {}, 'Сначала покажу, что изменится. Без твоего согласия ничего не заменю.'), error,
-      h('label', { class: 'choice file' }, 'Выбрать файл копии', h('input', { type: 'file', id: 'import-file', accept: '.json,application/json', onchange: pick }))),
+      h('label', { class: 'choice file' }, 'Выбрать файл копии', h('input', { type: 'file', id: 'import-file', accept: '.json,application/json', onchange: pick })))], [
     h('section', { class: 'stamp stack' }, h('h2', {}, 'Помощники'),
       row('open-report', 'Отчёт для Claude', 'Текст о твоём темпе, чтобы разобрать неделю в чате', () => reportDialog(ctx)),
       row('open-calendar', 'Напоминания', 'Файл для календаря телефона', () => calendarDialog(ctx)),
       row('open-rewards', 'Награды за линии', `Придумано ${doc.lines.filter((l) => l.reward).length} из ${doc.lines.length}`, () => rewardsForm(ctx)),
       row('open-answers', 'Ответы на вопросы', 'Правила и решения по целям', () => answersDialog(ctx))),
     h('section', { class: 'stamp stack' }, h('h2', {}, 'Вид'),
-      h('div', { class: 'themes', role: 'group', 'aria-label': 'Тема' }, [['auto', 'Как в телефоне'], ['light', 'Светлая'], ['dark', 'Тёмная']].map(([id, title]) => h('button', { type: 'button', class: 'choice small', id: `theme-${id}`, 'aria-pressed': String((doc.settings.theme ?? 'auto') === id), onclick: () => ctx.setTheme(id) }, title)))),
+      h('div', { class: 'themes', role: 'group', 'aria-label': 'Тема' }, [['auto', 'Как на устройстве'], ['light', 'Светлая'], ['dark', 'Тёмная']].map(([id, title]) => h('button', { type: 'button', class: 'choice small', id: `theme-${id}`, 'aria-pressed': String((doc.settings.theme ?? 'auto') === id), onclick: () => ctx.setTheme(id) }, title)))),
     h('section', { class: 'stamp stack' }, h('h2', {}, 'Приложение'), installHelp(ctx),
       h('ul', { class: 'rows' },
         h('li', {}, h('span', {}, 'Открывается без интернета'), h('strong', {}, version ? 'да' : 'пока нет')),
         h('li', {}, h('span', {}, 'Данные защищены от очистки браузером'), h('strong', {}, kept ? 'да' : 'не подтверждено')),
-        version && h('li', {}, h('span', {}, 'Версия'), h('span', { class: 'muted' }, version)))));
+        version && h('li', {}, h('span', {}, 'Версия'), h('span', { class: 'muted' }, version))))]));
 }

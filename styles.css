@@ -162,28 +162,6 @@ ol { margin: 6px 0; padding-left: 24px; display: grid; gap: 4px; }
 .goal-note[open] > summary { margin-bottom: 12px; }
 .goal-note > summary::-webkit-details-marker { display: none; }
 
-@media (min-width: 700px) {
-  .page { padding: 84px 28px 100px; gap: 18px; }
-  .habits { grid-template-columns: repeat(3, 1fr); gap: 18px; }
-  .habit { grid-template-columns: 1fr; grid-template-rows: auto 1fr auto auto; padding: 14px; }
-  .habit details { grid-row: 3; }
-  .habit .yesno { grid-row: 4; }
-  .rest { grid-template-columns: 1fr 1fr; gap: 18px; align-items: start; }
-  .demo { margin-top: 60px; }
-  .demo + .page { padding-top: 24px; }
-  .head { grid-template-columns: 1fr auto auto; }
-  .waves { display: block; width: 150px; height: 60px; }
-  .head h1 { font-size: 42px; }
-  .head p { font-size: 19px; }
-  .postmark { width: 96px; height: 96px; }
-  .postmark span { font-size: 19px; }
-  .dayline strong { flex: none; min-width: 250px; }
-  .menu { inset: 0 0 auto; border: 0; border-bottom: 1px solid var(--line); grid-template-columns: repeat(4, 130px) 56px; justify-content: center; padding: calc(4px + env(safe-area-inset-top)) 4px 4px; }
-  .menu button[aria-current] { box-shadow: inset 0 -3px var(--mark); }
-  body #toast, body[data-toast="top"] #toast, body[data-toast="bottom"] #toast { top: auto; bottom: 24px; }
-  .notes { grid-template-columns: 1fr 1fr; align-items: start; }
-}
-@media (min-width: 700px) and (max-width: 900px) { .habit h3 { font-size: 17px; } }
 @media (hover: hover) {
   .choice:not([aria-pressed="true"]):hover, .pick button:hover { background: color-mix(in srgb, var(--bar) 14%, transparent); }
   .primary:hover { filter: brightness(1.08); }
@@ -231,7 +209,7 @@ ol { margin: 6px 0; padding-left: 24px; display: grid; gap: 4px; }
 .rows .muted.item { font-size: 16px; }
 
 /* Карточка цели */
-.goal-page { max-width: 640px; }
+.wide { max-width: 640px; }
 .back { justify-self: start; }
 .big-stamp { display: grid; gap: 8px; --r: 4.5px; padding: 18px; }
 .big-pic .num { font-size: 52px; line-height: 1; }
@@ -244,13 +222,13 @@ ol { margin: 6px 0; padding-left: 24px; display: grid; gap: 4px; }
 .big-stamp h1 { font: 700 21px/1.25 var(--font-text); }
 .big-stamp.ready { filter: drop-shadow(0 0 9px var(--gold)); }
 .status { font-size: 19px; font-weight: 700; }
-.big-stamp .num, .goal-page p .num { font-size: 24px; }
+.big-stamp .num, .wide p .num { font-size: 24px; }
 .big-pic .line .num { font-size: 52px; }
 .step { font-size: 19px; }
 blockquote { margin: 0; padding: 4px 0 4px 14px; border-left: 4px solid var(--gold); font: 400 21px/1.35 var(--font-title); white-space: pre-wrap; }
 .acts-row { display: flex; flex-wrap: wrap; gap: 4px 20px; }
-.goal-page details .stack { padding-top: 8px; }
-.goal-page form + form { border-top: 1px solid var(--line); padding-top: 16px; margin-top: 6px; }
+.wide details .stack { padding-top: 8px; }
+.wide form + form { border-top: 1px solid var(--line); padding-top: 16px; margin-top: 6px; }
 .tall { min-height: 150px; }
 .won { border: 2px solid var(--gold); border-radius: 10px; padding: 12px; }
 .won .item { display: block; }
@@ -261,12 +239,7 @@ blockquote { margin: 0; padding: 4px 0 4px 14px; border-left: 4px solid var(--go
 .hit { animation: hit .5s cubic-bezier(.2, .9, .3, 1) both; }
 @keyframes hit { from { transform: rotate(-4deg) scale(2.6); opacity: 0; } 55% { transform: rotate(-14deg) scale(.93); opacity: 1; } to { transform: rotate(-14deg) scale(1); } }
 @media (prefers-reduced-motion: reduce) { .hit { animation: none; } }
-@media (min-width: 700px) {
-  .board-page { max-width: 760px; }
-  .goal-page, .board-page { padding-top: 84px; }
-  .board { gap: 8px; } .spheres { gap: 8px; height: 24px; font-size: 18px; } .spheres span:nth-child(even) { padding-top: 0; }
-  .cell { padding: 9px 9px 11px; --r: 2.5px; } .cell .num { font-size: 30px; } .cell .cancel span { font-size: 22px; } .cell .mark { width: 20px; height: 20px; }
-}
+
 
 /* Неделя и обзор */
 .step-head { color: var(--on-bg); display: grid; gap: 4px; }
@@ -279,8 +252,8 @@ blockquote { margin: 0; padding: 4px 0 4px 14px; border-left: 4px solid var(--go
 .focus .done { font-weight: 400; color: var(--muted); }
 .when-strong { flex: none; max-width: 50%; text-align: right; }
 .lines-pick { grid-template-columns: 1fr; }
-.goal-page h3 { overflow-wrap: anywhere; }
-.goal-page .yesno .ghost { min-height: 54px; }
+.wide h3 { overflow-wrap: anywhere; }
+.wide .yesno .ghost { min-height: 54px; }
 .menu button { position: relative; }
 .dot { position: absolute; top: 8px; right: 8px; width: 10px; height: 10px; border-radius: 50%; background: var(--gold); border: 1.5px solid var(--text); }
 
@@ -333,7 +306,7 @@ dt { color: var(--muted); } dd { margin: 0 0 8px; white-space: pre-wrap; overflo
 
 .postcard { border-radius: 6px; border: 1px solid var(--line); box-shadow: 0 3px 0 #0002; }
 .postcard header { display: grid; grid-template-columns: 1fr 118px; gap: 14px; align-items: start; }
-.postcard header h2, .postcard header h3 { grid-column: 1; grid-row: 1; align-self: end; }
+.postcard header h2, .postcard header h3 { grid-column: 1; grid-row: 1; align-self: end; padding-right: 26px; }
 .postcard header h2 { font-size: 36px; }
 .postcard header h3 { font: 700 19px/1.25 var(--font-text); align-self: center; }
 .postcard .pc-art { grid-column: 2; padding: 6px; --r: 2.5px; background: linear-gradient(var(--card) 0 0) no-repeat 50% / calc(100% - 3 * var(--r)) calc(100% - 3 * var(--r)), radial-gradient(var(--r), #0000 98%, var(--card)) round calc(-1.5 * var(--r)) calc(-1.5 * var(--r)) / calc(3 * var(--r)) calc(3 * var(--r)); filter: drop-shadow(0 0 1px var(--muted)); }
@@ -342,3 +315,113 @@ dt { color: var(--muted); } dd { margin: 0 0 8px; white-space: pre-wrap; overflo
 .postcard .hand { font-size: 21px; line-height: 34px; background: repeating-linear-gradient(transparent 0 33px, var(--line) 33px 34px); padding-bottom: 1px; }
 .postcard .best { border-left: 4px solid var(--gold); padding-left: 12px; }
 .postcard .facts { border-top: 1px solid var(--line); padding-top: 10px; }
+
+/* Две колонки на широком экране. На телефоне обёртки прозрачны */
+.cols, .col, .step-body, .cards-wall { display: contents; }
+
+/* Айпад вертикально и шире */
+@media (min-width: 700px) {
+  .page { padding: calc(84px + env(safe-area-inset-top)) calc(28px + env(safe-area-inset-right)) calc(60px + env(safe-area-inset-bottom)) calc(28px + env(safe-area-inset-left)); gap: 18px; }
+  .wide { max-width: 1120px; }
+  .demo { margin-top: calc(60px + env(safe-area-inset-top)); padding-top: 8px !important; }
+  .demo + .page { padding-top: 24px; }
+  .menu { inset: 0 0 auto; border: 0; border-bottom: 1px solid var(--line); grid-template-columns: repeat(4, 130px) 56px; justify-content: center; padding: calc(4px + env(safe-area-inset-top)) 4px 4px; }
+  .menu button[aria-current] { box-shadow: inset 0 -3px var(--mark); }
+  body #toast, body[data-toast="top"] #toast, body[data-toast="bottom"] #toast { top: auto; bottom: calc(24px + env(safe-area-inset-bottom)); }
+
+  .head { grid-template-columns: 1fr auto auto; }
+  .head h1 { font-size: 42px; }
+  .head p { font-size: 19px; }
+  .waves { display: block; width: 150px; height: 60px; }
+  .postmark { width: 96px; height: 96px; }
+  .postmark span { font-size: 19px; }
+  .dayline strong { flex: none; min-width: 250px; }
+  .habits { grid-template-columns: repeat(3, 1fr); gap: 18px; }
+  .habit { grid-template-columns: 1fr; grid-template-rows: auto 1fr auto auto; padding: 14px; }
+  .habit h3 { font-size: 17px; }
+  .habit details { grid-row: 3; }
+  .habit .yesno { grid-row: 4; }
+  .rest { grid-template-columns: 1fr 1fr; gap: 18px; align-items: start; }
+  .rest .stack, .col .stack { gap: 14px; }
+  .notes { grid-template-columns: 1fr 1fr; align-items: start; }
+
+  .board-page { max-width: 800px; }
+  .board, .spheres { gap: 8px; }
+  .spheres { height: 24px; font-size: 18px; }
+  .spheres span:nth-child(even) { padding-top: 0; }
+  .cell { padding: 9px 9px 11px; --r: 2.5px; }
+  .cell .num { font-size: 30px; }
+  .cell .cancel span { font-size: 22px; }
+  .cell .mark { width: 20px; height: 20px; }
+
+  /* Марка слева, слова справа */
+  .big-stamp { grid-template-columns: minmax(0, 320px) 1fr; grid-template-rows: repeat(9, auto) 1fr; column-gap: 24px; }
+  .big-stamp .big-pic { grid-row: 1 / -1; }
+  .big-stamp h1 { font-size: 25px; margin-top: 4px; }
+  .big-pic .cancel span { font-size: 32px; }
+  .months { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+
+  .cards-wall { display: grid; grid-template-columns: 1fr 1fr; gap: 18px; }
+  .postcard { align-content: start; }
+  .rewards-list { grid-template-columns: 1fr 1fr; column-gap: 32px; }
+  .rewards-list li:nth-child(2) { border-top: 0; }
+  .steps-nav { max-width: 640px; }
+  .step-line .step-body > *, .step-expenses .step-body > *, .step-summary .step-body > *, .step-month .step-body > *, .step-postcard .step-body > * { max-width: 640px; }
+  dialog:has(.many) { width: min(860px, 100vw - 40px); }
+  .pick { grid-template-columns: 1fr 1fr; }
+}
+
+/* Айпад горизонтально и ноутбук */
+@media (min-width: 1000px) {
+  .page { gap: 16px; }
+  .cols:not(.one) { display: grid; gap: 22px; align-items: start; }
+  .cols:not(.one) > .col { display: grid; gap: 18px; min-width: 0; }
+  .half { grid-template-columns: 1fr 1fr; }
+  .cols.one > .col > * { max-width: 640px; }
+
+  /* «Сегодня» целиком на одном экране */
+  .page:has(> .dayline) { gap: 11px; padding-top: calc(74px + env(safe-area-inset-top)); padding-bottom: 20px; }
+  .page > .head h1 { font-size: 36px; }
+  .page > .head p { font-size: 17px; }
+  .page > .head .postmark { width: 78px; height: 78px; }
+  .page > .head .postmark span { font-size: 16px; }
+  .page > .on-bg.link { margin: -8px 0; }
+  .habit { grid-template-columns: 112px 1fr; grid-template-rows: 1fr auto auto; padding: 14px 16px; gap: 8px 14px; }
+  .habit h3 { font-size: 18px; }
+  .habit details { grid-row: 2; }
+  .habit .yesno { grid-row: 3; }
+  .rest { grid-template-columns: repeat(3, 1fr); }
+  .rest > .stack:last-child { grid-column: span 2; grid-template-columns: 1fr 1fr; align-items: start; }
+  .rest > .stack:last-child > .primary { grid-column: 1 / -1; }
+
+  /* Доска подстраивается под высоту экрана, линии рядом */
+  .board-page { max-width: 1240px; }
+  .board-cols:not(.one) { --cell: clamp(88px, calc(((100dvh - 216px) / 5 - 58px) * 1.339 + 18px), 156px); grid-template-columns: calc(var(--cell) * 5 + 32px) minmax(300px, 1fr); justify-content: center; gap: 36px; }
+  .board-cols > .col { gap: 8px !important; }
+  .board-cols > .col:last-child { padding-top: 56px; gap: 14px !important; }
+  .legend { justify-content: flex-start; padding: 0 8px; }
+  .board-cols .spheres { font-size: 16px; }
+  .board-cols .cell .num { font-size: 26px; }
+  .board-cols details ul { max-height: max(240px, calc(100dvh - 400px)); overflow-y: auto; padding-right: 10px; }
+
+  /* Марка остаётся на виду, пока листаешь остальное */
+  .goal-cols:not(.one) { grid-template-columns: 372px minmax(0, 1fr); }
+  .goal-cols > .col:first-child { position: sticky; top: calc(84px + env(safe-area-inset-top)); }
+  .goal-cols > .col:last-child { padding-top: 64px; }
+  .big-stamp { grid-template-columns: 1fr; grid-template-rows: none; }
+  .big-stamp .big-pic { grid-row: auto; }
+  .big-stamp h1 { font-size: 21px; margin: 0; }
+
+  .step-attention .step-body, .step-focus .step-body { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 18px; align-items: start; }
+  .step-attention .step-body > p, .step-focus .step-body > p, .step-focus .step-body > section:has(.pick) { grid-column: 1 / -1; }
+  .step-focus .pick { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  .steps-nav { width: 640px; }
+  dialog:has(.many) { width: min(1080px, 100vw - 60px); }
+  .many { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  .notes { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+}
+@media (min-width: 1200px) {
+  .cards-wall { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  .rewards-list { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  .rewards-list li:nth-child(3) { border-top: 0; }
+}

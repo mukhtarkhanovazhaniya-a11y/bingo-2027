@@ -114,7 +114,7 @@ export function openAddEntry(dialog, { doc, today, day, add, goal: only }) {
 
   function pick() {
     const goals = formGoals(doc, day).filter((g) => g.type !== 'steps' || !goalState(g, doc.log, today).isDone);
-    show('Что записать?', h('div', { class: 'pick' }, goals.map((g) =>
+    show('Что записать?', h('div', { class: 'pick many' }, goals.map((g) =>
       h('button', { type: 'button', onclick: () => form(g) }, art(g), h('span', {}, capital(goalName(g)))))));
   }
 

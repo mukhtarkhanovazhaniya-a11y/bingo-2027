@@ -48,7 +48,7 @@ export function focusEditor(ctx, week) {
   ];
 }
 
-export const focusScreen = (ctx) => h('main', { class: 'page goal-page' },
+export const focusScreen = (ctx) => h('main', { class: 'page wide step-focus' },
   h('header', { class: 'step-head' }, h('h1', { id: 'over-title', tabindex: -1 }, 'Фокусы недели'), h('p', {}, capital(weekRange(ctx.focusWeek)))),
-  focusEditor(ctx, ctx.focusWeek),
-  h('button', { type: 'button', class: 'primary', id: 'focus-ready', onclick: ctx.closeOver }, 'Готово'));
+  h('div', { class: 'step-body' }, focusEditor(ctx, ctx.focusWeek)),
+  h('button', { type: 'button', class: 'primary steps-nav', id: 'focus-ready', onclick: ctx.closeOver }, 'Готово'));

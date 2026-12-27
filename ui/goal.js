@@ -3,7 +3,7 @@ import { addStep, changeGoal, releaseGoal, removeStep, restoreGoal, setPostcard,
 import { newLines, reachable, stampOf } from '../logic/board.js';
 import { PERIOD_TYPES } from '../logic/progress.js';
 import { formGoals, goalName } from '../logic/today.js';
-import { h } from './dom.js';
+import { cols, h } from './dom.js';
 import { confirmButton, deleteButtons, entryText } from './entries.js';
 import { errorLine, ifThenOf, needsNumber, nextStepOf, noteForm, numberField, showError } from './note-form.js';
 import { monthsPart, savingsPart } from './money.js';
@@ -196,7 +196,7 @@ export function goalScreen(ctx) {
   const open = !stamp && !goal.released;
   const plan = ctx.editPlan || (!note?.why && open);
   const canAdd = open && goal.type !== 'steps' && formGoals(doc, ctx.today).includes(goal);
-  return h('main', { class: 'page goal-page' },
+  return h('main', { class: 'page wide' }, cols('goal-cols', [
     h('button', { type: 'button', class: 'ghost on-bg back', id: 'back', onclick: ctx.closeGoal }, '← Все марки'),
     h('article', { class: `stamp big-stamp ${look}` },
       h('div', { class: 'big-pic' }, stampView(item, { hit: ctx.hit === goal.id })),
@@ -209,6 +209,7 @@ export function goalScreen(ctx) {
       goal.type === 'monthly' && !state.prerequisiteDone && h('p', { class: 'muted' }, `Ещё нужно: ${goal.prerequisite.toLowerCase()}`),
       goal.type === 'labs' && h('p', { class: 'muted' }, 'Нормы и лечение обсуждай с врачом'),
       h('p', { class: 'muted' }, `Когда готово: ${goal.doneRule ?? ''}`)),
+  ], [
     lagging && note?.why && h('section', { class: 'stamp stack' }, h('h2', {}, 'Зачем мне это'), h('blockquote', {}, note.why)),
     look === 'ready' && h('section', { class: 'stamp stack ready-box' }, h('h2', {}, 'Можно гасить марку'), state.late && h('p', { class: 'muted' }, 'Срок уже прошёл, на марке будет пометка'), holdButton(() => stampIt(ctx, goal)), h('p', { class: 'muted' }, 'Держи кнопку одну секунду')),
     stamp && stampedPart(ctx, goal, stamp),
@@ -226,5 +227,6 @@ export function goalScreen(ctx) {
         : [h('p', { class: 'step' }, nextStepOf(doc, goal, state)), h('p', { class: 'muted' }, ifThenOf(doc, goal)),
           h('button', { type: 'button', class: 'link', id: 'edit-plan', onclick: () => ctx.set({ editPlan: true }) }, 'Изменить шаг, план или «Зачем мне это»')]),
     open && !(state.status === 'replan' && !state.pastDeadline) && replanPart(ctx, goal, { ...item, state: { ...state, status: '' } }),
-    goal.type === 'pipeline' ? applicationsPart(ctx, goal) : goal.type === 'table' ? programsPart(ctx, goal) : goal.type === 'score' ? examPart(ctx, goal, open) : goal.type === 'labs' ? labsPart(ctx, goal) : historyPart(ctx, goal));
+    goal.type === 'pipeline' ? applicationsPart(ctx, goal) : goal.type === 'table' ? programsPart(ctx, goal) : goal.type === 'score' ? examPart(ctx, goal, open) : goal.type === 'labs' ? labsPart(ctx, goal) : historyPart(ctx, goal),
+  ]));
 }

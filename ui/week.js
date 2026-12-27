@@ -4,7 +4,7 @@ import { goalState } from '../logic/pace.js';
 import { setNote } from '../logic/doc.js';
 import { goalName, isPreparation } from '../logic/today.js';
 import * as W from '../logic/week.js';
-import { art, h } from './dom.js';
+import { art, cols, h } from './dom.js';
 import { draftItems, focusCard, focusEditor } from './focus.js';
 import { statusText } from './goal.js';
 import { nextStepOf } from './note-form.js';
@@ -38,18 +38,18 @@ export function weekScreen(ctx) {
   const review = target && W.reviewOf(doc, target);
   const next = W.nextReviewDay(doc, target && !review?.finishedAt ? today : addDays(week, today === addDays(week, 6) ? 7 : 0));
   const open = () => ctx.openOver({ review: target }, 'open-review');
-  return h('main', { class: 'page goal-page' },
+  return h('main', { class: 'page wide' },
     h('header', { class: 'step-head' }, h('h1', {}, 'Неделя'), h('p', {}, weekRange(week))),
-    backupNotice(ctx),
+    cols('half', [backupNotice(ctx),
     target && !review?.finishedAt && h('section', { class: 'stamp stack' }, h('h2', {}, 'Обзор недели'),
       h('p', {}, `За ${weekRange(target)}. Займёт до 10 минут, можно прервать и продолжить.`),
       h('button', { type: 'button', class: 'primary', id: 'open-review', onclick: open }, review ? 'Продолжить обзор' : 'Начать обзор')),
     target && review?.finishedAt && h('section', { class: 'stamp stack' }, h('h2', {}, `Обзор за ${weekRange(target)} готов`),
       review.line && h('blockquote', {}, review.line),
-      h('button', { type: 'button', class: 'link', id: 'open-review', onclick: open }, 'Открыть и поправить')),
+      h('button', { type: 'button', class: 'link', id: 'open-review', onclick: open }, 'Открыть и поправить'))], [
     focusCard(ctx),
     !isPreparation(doc, today) && (target !== week || review?.finishedAt) && h('section', { class: 'stamp stack' }, h('h2', {}, 'Эта неделя'), summaryBody(W.weekSummary(doc, week, today))),
-    !(target && !review?.finishedAt) && next && h('p', { class: 'on-bg' }, `Следующий обзор: ${fullDay(next).toLowerCase()}`));
+    !(target && !review?.finishedAt) && next && h('p', { class: 'on-bg' }, `Следующий обзор: ${fullDay(next).toLowerCase()}`)]));
 }
 
 const CHOICES = [['focus', 'Взять в фокус'], ['small', 'Уменьшить шаг'], ['later', 'Перенести'], ['keep', 'Оставить как есть']];
@@ -161,11 +161,11 @@ export function reviewScreen(ctx) {
     ctx.keep({ drafts: {} });
     if (!ctx.change((d) => W.finishReview(d, week, line, Date.now()), 'Обзор готов')) ctx.closeOver();
   };
-  return h('main', { class: 'page goal-page' },
+  return h('main', { class: `page wide step-${steps[at]}` },
     h('button', { type: 'button', class: 'ghost on-bg back', id: 'back', onclick: ctx.closeOver }, 'Закончить позже'),
     h('header', { class: 'step-head' }, h('h1', { id: 'over-title', tabindex: -1 }, TITLES[steps[at]]), h('p', {}, `${weekRange(week)}, шаг ${at + 1} из ${steps.length}`)),
-    BODIES[steps[at]](ctx, week),
-    h('div', { class: 'yesno' },
+    h('div', { class: 'step-body' }, BODIES[steps[at]](ctx, week)),
+    h('div', { class: 'yesno steps-nav' },
       at > 0 ? h('button', { type: 'button', class: 'ghost on-bg', id: 'step-back', onclick: () => go(at - 1) }, 'Назад') : h('span'),
       at < steps.length - 1 ? h('button', { type: 'button', class: 'primary', id: 'step-next', onclick: () => go(at + 1) }, 'Дальше') : h('button', { type: 'button', class: 'primary', id: 'step-done', onclick: finish }, 'Готово')));
 }

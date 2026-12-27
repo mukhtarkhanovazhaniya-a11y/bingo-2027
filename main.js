@@ -34,7 +34,7 @@ let store = null;
 try { store = createStorage(localStorage, demo ? 'bingo-demo' : 'bingo'); } catch { /* память закрыта настройками браузера */ }
 
 let today = getToday();
-let state = { screen: 'today', day: null, editMarks: false, confirm: null, activityKind: '', openNote: null, goal: null, review: null, focusWeek: null, drafts: {}, returnTo: null, editPlan: false, historyCount: 10, linesOpen: false, closedOpen: false, hit: null, info: { version: null, kept: false }, update: null };
+let state = { screen: 'today', day: null, editMarks: false, confirm: null, activityKind: '', openNote: null, goal: null, review: null, focusWeek: null, drafts: {}, returnTo: null, editPlan: false, historyCount: 10, linesOpen: null, closedOpen: false, hit: null, info: { version: null, kept: false }, update: null };
 let toastTimer;
 const newId = () => `${Date.now().toString(36)}-${Math.random().toString(36).slice(2, 10)}`;
 

@@ -84,11 +84,11 @@ export function albumScreen(ctx) {
   const list = rewards(doc);
   const ready = list.filter((r) => r.state !== 'open').length;
   const now = monthOf(today);
-  return h('main', { class: 'page goal-page' },
+  return h('main', { class: 'page wide' },
     h('header', { class: 'board-head' }, h('h1', {}, 'Альбом'), h('p', {}, String(doc.year ?? ''))),
-    items.length ? items.map((i) => (i.kind === 'month' ? monthCardView(ctx, i) : stampCardView(ctx, i)))
+    items.length ? h('div', { class: 'cards-wall' }, items.map((i) => (i.kind === 'month' ? monthCardView(ctx, i) : stampCardView(ctx, i))))
       : h('section', { class: 'stamp stack' }, h('h2', {}, 'Здесь будет твой год'), h('p', {}, 'Каждый месяц соберётся в открытку, а погашенные марки встанут рядом по порядку. К декабрю получится альбом.')),
     items.length > 0 && !items.some((i) => i.month === now) && h('p', { class: 'on-bg' }, `${monthName(now)} соберётся сам, когда закончится.`),
     h('section', { class: 'stamp stack', id: 'rewards' }, h('h2', {}, 'Линии и награды'), h('p', { class: 'muted' }, `Собрано ${ready} из ${list.length}`),
-      h('ul', { class: 'rows' }, list.map((r) => rewardRow(ctx, r)))));
+      h('ul', { class: 'rows rewards-list' }, list.map((r) => rewardRow(ctx, r)))));
 }
