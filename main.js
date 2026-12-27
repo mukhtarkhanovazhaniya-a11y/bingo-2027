@@ -10,10 +10,13 @@ import { appInfo, install, isInstalled, keepData, saveFile, startOffline, watchI
 import { h } from './ui/dom.js';
 import { goalScreen } from './ui/goal.js';
 import { prepareScreen } from './ui/prepare.js';
-import { backupNotice, installHelp, settingsScreen } from './ui/settings.js';
+import { installHelp, settingsScreen } from './ui/settings.js';
 import { stampsScreen } from './ui/stamps.js';
 import { fullDay } from './ui/text.js';
 import { todayScreen } from './ui/today.js';
+import { focusScreen } from './ui/focus.js';
+import { reviewScreen, saveDrafts, weekScreen } from './ui/week.js';
+import { isReviewDue } from './logic/week.js';
 
 const UNDO_MS = 5000;
 const SCREENS = { today: 'Сегодня', stamps: 'Марки', week: 'Неделя', album: 'Альбом' };
@@ -30,7 +33,7 @@ let store = null;
 try { store = createStorage(localStorage, demo ? 'bingo-demo' : 'bingo'); } catch { /* память закрыта настройками браузера */ }
 
 let today = getToday();
-let state = { screen: 'today', day: null, editMarks: false, confirm: null, activityKind: '', openNote: null, goal: null, editPlan: false, historyCount: 10, linesOpen: false, hit: null, info: { version: null, kept: false }, update: null };
+let state = { screen: 'today', day: null, editMarks: false, confirm: null, activityKind: '', openNote: null, goal: null, review: null, focusWeek: null, drafts: {}, returnTo: null, editPlan: false, historyCount: 10, linesOpen: false, hit: null, info: { version: null, kept: false }, update: null };
 let toastTimer;
 const newId = () => `${Date.now().toString(36)}-${Math.random().toString(36).slice(2, 10)}`;
 
@@ -70,6 +73,23 @@ function change(fn, message, { hit = null } = {}) {
   return null;
 }
 
+// Сохранить без сообщения: черновики и шаг обзора.
+function quiet(fn) {
+  try { store.update(fn); toast.replaceChildren(); } catch { /* черновик останется на экране */ }
+}
+function flushDrafts() {
+  const old = state;
+  state = { ...state, drafts: {} };
+  saveDrafts(old, quiet);
+}
+// Перейти к другому шагу обзора.
+function flow(fn) {
+  flushDrafts();
+  quiet(fn);
+  render('over-title');
+  scrollTo(0, 0);
+}
+
 const add = (entries, message) => change((doc) => entries.reduce(
   (d, e) => addEntry(d, e, { id: newId(), now: Date.now(), today }), doc), message);
 
@@ -100,25 +120,29 @@ function set(patch, focusId) {
   render(focusId);
 }
 
-// Карточка цели открывается поверх доски. Кнопка «Назад» телефона возвращает на доску.
-const CARD = { editPlan: false, confirm: null, historyCount: 10 };
-function openGoal(id) {
-  try { history.pushState({ goal: id }, ''); } catch { /* внутри чужой страницы истории может не быть */ }
-  set({ ...CARD, goal: id }, 'goal-title');
+// Карточка цели, обзор и выбор фокусов открываются поверх раздела.
+// Кнопка «Назад» телефона возвращает в раздел.
+const CLOSED = { goal: null, review: null, focusWeek: null, drafts: {}, returnTo: null, editPlan: false, confirm: null, historyCount: 10 };
+const isOver = () => Boolean(state.goal || state.review || state.focusWeek);
+function openOver(patch, returnTo, focusId = 'over-title') {
+  try { history.pushState({ over: true }, ''); } catch { /* внутри чужой страницы истории может не быть */ }
+  set({ ...CLOSED, ...patch, returnTo }, focusId);
   scrollTo(0, 0);
 }
-function leaveGoal() {
-  if (!state.goal) return;
-  const from = state.goal;
+const openGoal = (id) => openOver({ goal: id }, `stamp-${id}`, 'goal-title');
+function leaveOver() {
+  if (!isOver()) return;
+  flushDrafts();
   if (dialog.open) dialog.close();
-  set({ ...CARD, goal: null }, `stamp-${from}`);
+  set(CLOSED, state.returnTo);
   scrollTo(0, 0);
 }
-function closeGoal() {
-  if (history.state?.goal) history.back(); else leaveGoal();
+function closeOver() {
+  if (history.state?.over) history.back(); else leaveOver();
 }
-addEventListener('popstate', leaveGoal);
-if (history.state?.goal) history.replaceState(null, ''); // после перезагрузки начинаем с экрана «Сегодня»
+addEventListener('popstate', leaveOver);
+if (history.state?.over) history.replaceState(null, ''); // после перезагрузки начинаем с экрана «Сегодня»
+document.addEventListener('visibilitychange', () => { if (document.hidden && isOver()) flushDrafts(); });
 
 function welcome(message) {
   const error = h('p', { class: 'error', role: 'alert', hidden: !message }, message ?? '');
@@ -148,7 +172,7 @@ function welcome(message) {
 const problem = (text) => h('main', { class: 'page' }, h('section', { class: 'stamp stack welcome' },
   h('h1', {}, 'Не получилось открыть данные'), h('p', {}, text), h('p', { class: 'muted' }, 'Приложение ничего не удалило и не перезаписало.')));
 
-const later = (name, notice) => h('main', { class: 'page' }, notice, h('section', { class: 'stamp stack welcome' },
+const later = (name) => h('main', { class: 'page' }, h('section', { class: 'stamp stack welcome' },
   h('h1', {}, name), h('p', {}, 'Этот экран ещё в работе.')));
 
 const GEAR = 'M12 8.5a3.500 3.500 0 1 0 0 7 3.500 3.500 0 0 0 0-7zm0-6.500 1 3 2.300.950 2.850-1.400 1.900 1.900-1.400 2.850.950 2.300 3 1v2.700l-3 1-.950 2.300 1.400 2.850-1.900 1.900-2.850-1.400-2.300.950-1 3h-2.700l-1-3-2.300-.950-2.850 1.400-1.900-1.900 1.400-2.850-.950-2.300-3-1v-2.700l3-1 .950-2.300-1.400-2.850 1.900-1.900 2.850 1.400 2.300-.950 1-3z';
@@ -163,8 +187,8 @@ function gear() {
   return svg;
 }
 
-const menu = () => h('nav', { class: 'menu', 'aria-label': 'Разделы' }, [...Object.entries(SCREENS), ['settings', gear()]].map(([id, name]) =>
-  h('button', { type: 'button', id: `menu-${id}`, 'aria-label': id === 'settings' ? 'Настройки' : null, 'aria-current': state.screen === id ? 'page' : null, onclick: () => { if (state.goal) closeGoal(); set({ ...CARD, screen: id, goal: null, day: null, editMarks: false }); scrollTo(0, 0); if (id === 'settings') refreshInfo(); } }, name)));
+const menu = (reviewDue) => h('nav', { class: 'menu', 'aria-label': 'Разделы' }, [...Object.entries(SCREENS), ['settings', gear()]].map(([id, name]) =>
+  h('button', { type: 'button', id: `menu-${id}`, 'aria-label': id === 'settings' ? 'Настройки' : id === 'week' && reviewDue ? 'Неделя, ждёт обзор' : null, 'aria-current': state.screen === id ? 'page' : null, onclick: () => { const over = isOver() && history.state?.over; leaveOver(); if (over) history.back(); set({ screen: id, day: null, editMarks: false, confirm: null }); scrollTo(0, 0); if (id === 'settings') refreshInfo(); } }, name, id === 'week' && reviewDue && h('i', { class: 'dot' }))));
 
 function view() {
   if (!store) return problem('Браузер не разрешает хранить данные. Проверь, что это не приватное окно.');
@@ -181,21 +205,22 @@ function view() {
       save: (patch) => change((d) => editEntry(d, entry.id, patch, { today }), 'Запись исправлена'),
     }),
     openDialog: (title, body, closeText) => openSheet(dialog, title, body(() => dialog.close()), { closeText }),
-    openGoal, closeGoal, backup, restore, install, previewImport: store.previewImport,
+    openGoal, closeGoal: closeOver, openOver, closeOver, flow, live: () => state, backup, restore, install, previewImport: store.previewImport,
   };
   const screen = {
     today: () => (isPreparation(doc, today) ? prepareScreen(ctx) : todayScreen(ctx)),
     settings: () => settingsScreen(ctx),
-    stamps: () => (state.goal ? goalScreen(ctx) : stampsScreen(ctx)),
-  }[state.screen] ?? (() => later(SCREENS[state.screen], state.screen === 'week' && backupNotice(ctx)));
+    stamps: () => stampsScreen(ctx), week: () => weekScreen(ctx),
+  }[state.screen] ?? (() => later(SCREENS[state.screen]));
+  const over = state.goal ? goalScreen : state.review ? reviewScreen : state.focusWeek ? focusScreen : null;
   return [
     status === 'recovered' && h('p', { class: 'demo', role: 'status' }, 'Последняя версия данных не прочиталась, открыта предыдущая. Проверь последнюю отметку.'),
-    screen(), menu(),
+    over ? over(ctx) : screen(), menu(isReviewDue(doc, today)),
   ];
 }
 
 function render(focusId = document.activeElement?.id) {
-  document.body.dataset.screen = state.screen;
+  document.body.dataset.toast = state.review || state.focusWeek || (state.screen === 'today' && !state.goal) ? 'top' : 'bottom';
   const banner = demo && h('p', { class: 'demo' }, `Проба: ${fullDay(demo)}. Настоящие данные не меняются`);
   const news = state.update && h('p', { class: 'demo news' }, 'Готово обновление. Данные сохранятся. ', h('button', { type: 'button', class: 'link', id: 'update', onclick: state.update }, h('strong', {}, 'Обновить')));
   root.replaceChildren(...[banner, news, view()].flat().filter(Boolean));
@@ -210,12 +235,19 @@ function refresh() {
   if (now === today) return;
   today = now;
   state = { ...state, day: null, editMarks: false };
+  if (isOver()) return; // не прерываем обзор и карточку на середине
   if (dialog.open) dialog.close();
   render();
 }
 document.addEventListener('visibilitychange', () => { if (!document.hidden) refresh(); });
 setInterval(refresh, 60000);
 addEventListener('storage', () => { if (!dialog.open) render(); });
+
+// Полоски сверху и снизу экрана телефона того же цвета, что и фон.
+const night = matchMedia('(prefers-color-scheme: dark)');
+const paintBars = () => { document.querySelector('meta[name="theme-color"]').content = night.matches ? '#16232a' : '#3e6270'; };
+night.addEventListener('change', paintBars);
+paintBars();
 
 watchInstall(() => { if (!dialog.open) render(); });
 render();

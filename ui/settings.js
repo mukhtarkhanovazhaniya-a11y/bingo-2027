@@ -20,7 +20,7 @@ export function installHelp(ctx) {
 export function backupNotice(ctx) {
   if (!backupDue(ctx.doc, ctx.today)) return null;
   return h('section', { class: 'stamp stack' }, h('h2', {}, 'Пора сохранить копию'),
-    h('p', {}, `Последний раз ${ctx.doc.settings.lastBackupAt ? `копия сохранялась ${dayMonth(ctx.doc.settings.lastBackupAt)}` : 'копии ещё не было'}. Это займёт полминуты.`),
+    h('p', {}, `${ctx.doc.settings.lastBackupAt ? `Последняя копия: ${dayMonth(ctx.doc.settings.lastBackupAt)}` : 'Копии ещё не было'}. Это займёт полминуты.`),
     h('button', { type: 'button', class: 'primary', id: 'backup-now', onclick: ctx.backup }, 'Сохранить копию'));
 }
 

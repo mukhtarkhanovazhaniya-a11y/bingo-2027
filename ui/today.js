@@ -3,6 +3,7 @@ import { addDays } from '../logic/dates.js';
 import { activity, allMarked, dayEntries, goalName, habits, headline, isPreparation, soon, unmarkedDay } from '../logic/today.js';
 import { art, h } from './dom.js';
 import { deleteButtons, entryText } from './entries.js';
+import { focusCard } from './focus.js';
 import { capital, dayMonth, days, fullDay, inDays, number, plural } from './text.js';
 
 // Вопросы для трёх привычек: сегодня и за прошлый день.
@@ -116,11 +117,6 @@ function entriesCard(ctx, day, isToday) {
         h('span', {}, h('span', { class: 'muted' }, capital(goalName(item.goal))), h('br'), entryText(item)),
         h('span', { class: 'acts' }, deleteButtons(ctx, item)));
     })));
-}
-
-function focusCard(ctx) {
-  return h('section', { class: 'stamp stack' }, h('h2', {}, 'Фокусы недели'),
-    h('p', { class: 'muted' }, 'Здесь будут до трёх целей с одним шагом к каждой. Выбираются в обзоре недели.'));
 }
 
 export function todayScreen(ctx) {

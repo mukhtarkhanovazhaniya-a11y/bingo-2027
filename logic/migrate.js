@@ -1,11 +1,13 @@
 // Миграции: перевод старых данных в новый вид без потерь.
 
-export const SCHEMA_VERSION = 2;
+export const SCHEMA_VERSION = 3;
 
 // Ключ: с какой версии переводим.
 const STEPS = {
   // 1 → 2: появились личные заметки к целям («Зачем мне это» и следующий шаг).
   1: (doc) => ({ ...doc, notes: doc.notes ?? {} }),
+  // 2 → 3: появились открытки месяца. В обзорах недели теперь помнится шаг, на котором остановились.
+  2: (doc) => ({ ...doc, months: doc.months ?? [] }),
 };
 
 export function migrate(doc, { steps = STEPS, target = SCHEMA_VERSION } = {}) {
@@ -17,7 +19,7 @@ export function migrate(doc, { steps = STEPS, target = SCHEMA_VERSION } = {}) {
     if (!steps[from]) throw new Error(`Нет перехода с версии ${from}`);
     next = { ...steps[from](structuredClone(next)), schemaVersion: from + 1 };
   }
-  for (const key of ['log', 'stamped', 'reviews', 'focus'])
+  for (const key of ['log', 'stamped', 'reviews', 'focus', 'months'])
     if ((next[key]?.length ?? 0) < (doc[key]?.length ?? 0)) throw new Error(`Переход потерял записи: ${key}`);
   return next;
 }

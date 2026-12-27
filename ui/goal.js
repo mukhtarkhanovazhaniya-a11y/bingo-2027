@@ -21,7 +21,7 @@ function needText(goal, s) {
   return s.perWeek >= 1 ? `${number(Math.ceil(s.perWeek))} в неделю` : `${number(Math.ceil(s.perWeek * 30.4))} в месяц`;
 }
 
-function statusText(goal, s) {
+export function statusText(goal, s) {
   const need = needText(goal, s);
   const left = s.daysToDeadline;
   switch (s.status) {

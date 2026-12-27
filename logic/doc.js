@@ -17,7 +17,7 @@ export function createDoc(file) {
   return {
     schemaVersion: SCHEMA_VERSION, year: file.year, owner: file.owner ?? '', spheres: file.spheres ?? [],
     goals: file.goals, lines: file.lines, answers,
-    log: [], focus: [], reviews: [], stamped: [], notes: {},
+    log: [], focus: [], reviews: [], stamped: [], notes: {}, months: [],
     settings: { theme: 'auto', lastBackupAt: null },
   };
 }
@@ -89,7 +89,7 @@ export function changeGoal(doc, goalId, { target, reason }, today) {
 export function setNote(doc, goalId, patch) {
   findGoal(doc, goalId);
   const note = { why: '', nextStep: '', ifThen: '', ...doc.notes[goalId] };
-  for (const key of Object.keys(note)) if (typeof patch[key] === 'string') note[key] = patch[key].trim();
+  for (const key of ['why', 'nextStep', 'ifThen']) if (typeof patch[key] === 'string') note[key] = patch[key].trim();
   return { ...doc, notes: { ...doc.notes, [goalId]: note } };
 }
 

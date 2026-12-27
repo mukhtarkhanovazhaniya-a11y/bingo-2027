@@ -32,14 +32,14 @@ const summary = (doc) => ({
 
 // Что изменится, если заменить current на next. current может быть null.
 export function compareDocs(current, next) {
-  const mine = current ?? { log: [], stamped: [], goals: [], lines: [], notes: {}, answers: {}, focus: [], reviews: [] };
+  const mine = current ?? { log: [], stamped: [], goals: [], lines: [], notes: {}, answers: {}, focus: [], reviews: [], months: [] };
+  const weekly = (d) => byKey([...d.focus.map((x) => ({ ...x, k: `f${x.weekStart}` })), ...d.reviews.map((x) => ({ ...x, k: `r${x.weekStart}` })), ...d.months.map((x) => ({ ...x, k: `m${x.month}` }))], 'k');
   const list = {
     log: compare(byKey(mine.log, 'id'), byKey(next.log, 'id')),
     stamped: compare(byKey(mine.stamped, 'goalId'), byKey(next.stamped, 'goalId')),
     goals: compare(byKey([...mine.goals, ...mine.lines], 'id'), byKey([...next.goals, ...next.lines], 'id')),
     notes: compare(notesOf(mine), notesOf(next)),
-    weeks: compare(byKey([...mine.focus.map((x) => ({ ...x, k: `f${x.weekStart}` })), ...mine.reviews.map((x) => ({ ...x, k: `r${x.weekStart}` }))], 'k'),
-      byKey([...next.focus.map((x) => ({ ...x, k: `f${x.weekStart}` })), ...next.reviews.map((x) => ({ ...x, k: `r${x.weekStart}` }))], 'k')),
+    weeks: compare(weekly(mine), weekly(next)),
   };
   return { ...list, now: current && summary(current), file: summary(next), same: Object.values(list).every((c) => !c.added && !c.changed && !c.removed) };
 }

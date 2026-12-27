@@ -43,6 +43,7 @@ export function paceByDays(goal, { done, today, todayLogged, openDays = 0 }) {
   const need = daily ? expected : goal.type === 'savings' ? savingsNeed(goal, start, today) : Math.floor(expected);
   return {
     total, elapsed, expected, remaining, daysLeft, pastDeadline,
+    ratio: need > 0 ? done / need : 1,
     perWeek: daysLeft > 0 ? remaining / (daysLeft / 7) : null,
     ...(daily && { skipsLeft }),
     status: chooseStatus({
@@ -66,11 +67,13 @@ function paceByPeriods(goal, p, today) {
   const periodsLeft = pastDeadline ? 0 : !started ? total
     : total - passed - 1 + (p.closedPeriods.has(current) ? 0 : 1);
   const skipsLeft = periodsLeft - remaining;
+  const need = (goal.target * clamp(passed, 0, total)) / total;
   return {
+    ratio: need > 0 ? p.done / need : 1,
     total, elapsed, expected: (goal.target * elapsed) / total, remaining, periodsLeft, skipsLeft, pastDeadline,
     period: weekly ? 'week' : 'month',
     status: chooseStatus({
-      done: p.done, target: goal.target, need: (goal.target * clamp(passed, 0, total)) / total,
+      done: p.done, target: goal.target, need,
       sinceStart: daysBetween(goal.start, today), skipsLeft, expired: pastDeadline,
     }),
   };

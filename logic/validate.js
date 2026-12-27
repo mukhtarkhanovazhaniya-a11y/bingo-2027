@@ -72,7 +72,7 @@ export function docErrors(d) {
   const errors = goalsErrors(d);
   if (errors.length) return errors;
   const goals = new Map(d.goals.map((g) => [g.id, g]));
-  for (const key of ['log', 'focus', 'reviews', 'stamped'])
+  for (const key of ['log', 'focus', 'reviews', 'stamped', 'months'])
     if (!Array.isArray(d[key]) || !d[key].every(isObject)) errors.push(`Повреждён раздел ${key}`);
   for (const key of ['answers', 'settings', 'notes']) if (!isObject(d[key])) errors.push(`Повреждён раздел ${key}`);
   if (errors.length) return errors;
@@ -82,6 +82,9 @@ export function docErrors(d) {
     if (problem) errors.push(`Журнал: ${problem}`);
     seen.add(e.id);
   }
+  if (!d.focus.every((f) => isDay(f.weekStart) && Array.isArray(f.items) && f.items.length <= 3 && f.items.every((i) => isObject(i) && goals.has(i.goalId)))) errors.push('Проверь фокусы недели');
+  if (!d.reviews.every((r) => isDay(r.weekStart))) errors.push('Проверь обзоры недели');
+  if (!d.months.every((m) => /^\d{4}-\d{2}$/.test(m.month))) errors.push('Проверь открытки месяца');
   if (!d.stamped.every((s) => goals.has(s.goalId) && isDay(s.date))) errors.push('Проверь погашенные марки');
   return errors;
 }

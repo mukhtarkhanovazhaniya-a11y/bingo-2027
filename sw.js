@@ -1,6 +1,6 @@
 // Работа без интернета: все файлы приложения лежат в памяти телефона.
 // Личных данных здесь нет. VERSION и FILES обновляет tools/update-sw.mjs.
-const VERSION = '6971d8bea7';
+const VERSION = '1c77da4be0';
 const FILES = [
   'art/activity.svg',
   'art/applications.svg',
@@ -59,6 +59,7 @@ const FILES = [
   'logic/progress.js',
   'logic/today.js',
   'logic/validate.js',
+  'logic/week.js',
   'main.js',
   'manifest.webmanifest',
   'storage.js',
@@ -68,6 +69,7 @@ const FILES = [
   'ui/device.js',
   'ui/dom.js',
   'ui/entries.js',
+  'ui/focus.js',
   'ui/goal.js',
   'ui/note-form.js',
   'ui/prepare.js',
@@ -75,6 +77,7 @@ const FILES = [
   'ui/stamps.js',
   'ui/text.js',
   'ui/today.js',
+  'ui/week.js',
   'waves.svg',
 ];
 const CACHE = `bingo-app-${VERSION}`;
